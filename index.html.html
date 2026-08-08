@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NOVA Digital — Ми створюємо цифрові рішення</title>
+<meta name="description" content="NOVA Digital — веб-розробка, UI/UX дизайн, брендинг, SEO, мобільні застосунки, автоматизація.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg:#0a0b10; --bg2:#10121a; --card:#131622; --card2:#181b29;
+  --ink:#f3f4f8; --ink2:#9aa1b2; --line:rgba(255,255,255,.09);
+  --glass:rgba(16,18,26,.6); --glass-line:rgba(255,255,255,.12);
+  --acc:#c9f24b; --acc-ink:#0c0d08; --acc-soft:rgba(201,242,75,.13);
+  --acc2:#8f7bff; --ok:#4ade80; --err:#f87171;
+  --sh:0 24px 60px rgba(0,0,0,.45);
+  --r-s:10px; --r-m:16px; --r-l:24px;
+  --fd:'Unbounded',sans-serif; --fb:'Manrope',sans-serif; --fm:'JetBrains Mono',monospace;
+  --ease:cubic-bezier(.22,.75,.2,1);
+}
+[data-theme="light"]{
+  --bg:#f2f1ea; --bg2:#faf9f4; --card:#ffffff; --card2:#f6f5ef;
+  --ink:#15161c; --ink2:#5c6070; --line:rgba(21,22,28,.12);
+  --glass:rgba(250,249,244,.72); --glass-line:rgba(21,22,28,.14);
+  --acc:#c9f24b; --acc-ink:#101208; --acc-soft:rgba(120,150,20,.14);
+  --sh:0 24px 50px rgba(30,32,40,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto;overflow-x:hidden}
+html,body{background:var(--bg)}
+body{font-family:var(--fb);color:var(--ink);overflow-x:hidden;line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+::selection{background:var(--acc);color:var(--acc-ink)}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+h1,h2,h3,h4{font-family:var(--fd);font-weight:600;line-height:1.12;letter-spacing:-.01em}
+.mono{font-family:var(--fm);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.container{max-width:1360px;margin:0 auto;padding:0 40px}
+.noise{position:fixed;inset:-50%;z-index:99;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--acc);z-index:300}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:#3a3f52;border-radius:6px;border:2px solid var(--bg)}
+[data-theme="light"] ::-webkit-scrollbar-thumb{background:#c4c2b6}
+
+/* ============ CURSOR ============ */
+.cur-dot,.cur-ring{position:fixed;top:0;left:0;z-index:400;pointer-events:none;border-radius:50%;display:none}
+html.cur-on .cur-dot,html.cur-on .cur-ring{display:block}
+html.cur-on,html.cur-on a,html.cur-on button,html.cur-on input,html.cur-on label,html.cur-on textarea,html.cur-on select{cursor:none}
+.cur-dot{width:6px;height:6px;background:var(--acc)}
+.cur-ring{width:38px;height:38px;border:1px solid var(--acc);opacity:.6;transition:width .25s,height .25s,opacity .25s,background .25s}
+.cur-ring.big{width:64px;height:64px;opacity:.9;background:var(--acc-soft)}
+
+/* ============ PRELOADER ============ */
+#loader{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;flex-direction:column;justify-content:space-between;padding:44px 48px;transition:transform .8s var(--ease),opacity .5s}
+#loader.done{transform:translateY(-100%);opacity:.4;pointer-events:none}
+.ld-top{display:flex;justify-content:space-between;align-items:center}
+.ld-mark{font-family:var(--fd);font-weight:700;font-size:1.1rem;display:flex;gap:10px;align-items:center}
+.ld-num{font-family:var(--fd);font-weight:700;font-size:clamp(4rem,14vw,10rem);line-height:1;align-self:flex-end}
+.ld-bar{height:2px;background:var(--line);margin-top:18px;overflow:hidden}
+.ld-bar i{display:block;height:100%;width:0;background:var(--acc)}
+.ld-word{margin-top:14px}
+
+/* ============ BUTTONS ============ */
+.btn{position:relative;display:inline-flex;align-items:center;gap:12px;font-family:var(--fb);font-weight:700;font-size:.92rem;padding:17px 30px;border-radius:14px;overflow:hidden;transition:transform .3s var(--ease),background .3s,color .3s,border-color .3s;white-space:nowrap;-webkit-user-select:none;user-select:none}
+.btn svg{transition:transform .3s var(--ease)}
+.btn:hover svg{transform:translateX(5px)}
+.btn.prim{background:var(--acc);color:var(--acc-ink)}
+.btn.prim:hover{transform:translateY(-2px);box-shadow:0 14px 34px var(--acc-soft)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-2px)}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.btn.sm{padding:12px 20px;font-size:.82rem;border-radius:11px}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(3);opacity:0}}
+.mg{display:inline-flex;align-items:center;gap:12px}
+
+/* ============ HEADER ============ */
+header{position:fixed;top:0;left:0;right:0;z-index:200;transition:background .4s,border-color .4s,backdrop-filter .4s;border-bottom:1px solid transparent}
+header.scrolled{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom-color:var(--glass-line)}
+.hd-in{display:flex;align-items:center;justify-content:space-between;height:78px;gap:16px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--fd);font-weight:700;font-size:1.05rem;letter-spacing:.02em;flex-shrink:0}
+.logo-mark{width:34px;height:34px;background:var(--acc);border-radius:9px;display:grid;place-items:center;color:var(--acc-ink);transform:rotate(45deg);transition:transform .5s var(--ease)}
+.logo:hover .logo-mark{transform:rotate(225deg)}
+.logo-mark svg{transform:rotate(-45deg);transition:transform .5s var(--ease)}
+.logo:hover .logo-mark svg{transform:rotate(-225deg)}
+nav.nav{display:flex;gap:34px}
+nav.nav a{font-weight:600;font-size:.86rem;color:var(--ink2);position:relative;padding:6px 0;transition:color .3s}
+nav.nav a::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--acc);transition:width .35s var(--ease)}
+nav.nav a:hover,nav.nav a.on{color:var(--ink)}
+nav.nav a.on::after,nav.nav a:hover::after{width:100%}
+.hd-acts{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;padding:3px;font-family:var(--fm);font-size:.68rem}
+.lang button{padding:6px 12px;border-radius:99px;color:var(--ink2);transition:.3s;letter-spacing:.08em}
+.lang button.on{background:var(--acc);color:var(--acc-ink);font-weight:600}
+.icon-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;transition:.3s;position:relative;flex-shrink:0}
+.icon-btn:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-2px)}
+.burger{display:none}
+.burger span{display:block;width:20px;height:2px;background:var(--ink);margin:4px 0;transition:.35s var(--ease)}
+body.menu-open .burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+body.menu-open .burger span:nth-child(2){opacity:0}
+body.menu-open .burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.m-menu{position:fixed;inset:0;z-index:190;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:0 28px;clip-path:circle(0 at calc(100% - 60px) 40px);transition:clip-path .7s var(--ease);visibility:hidden;overflow-y:auto}
+body.menu-open .m-menu{clip-path:circle(150% at calc(100% - 60px) 40px);visibility:visible}
+.m-menu a{font-family:var(--fd);font-size:clamp(1.6rem,6.5vw,2.6rem);font-weight:600;padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;color:var(--ink);opacity:0;transform:translateY(24px);transition:.5s var(--ease)}
+body.menu-open .m-menu a{opacity:1;transform:none}
+.m-menu a span{font-family:var(--fm);font-size:.7rem;color:var(--acc)}
+.m-menu .btn{margin-top:28px;justify-content:center;opacity:0;transform:translateY(24px);transition:.5s var(--ease) .5s}
+body.menu-open .m-menu .btn{opacity:1;transform:none}
+
+/* ============ HERO ============ */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:150px 0 0;overflow:hidden}
+.hero-bg{position:absolute;inset:0;pointer-events:none}
+.hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:88px 88px;mask-image:radial-gradient(ellipse 80% 70% at 50% 30%,#000 20%,transparent 75%);opacity:.5}
+.hero-shape{position:absolute;border-radius:50%;filter:blur(2px);opacity:.5}
+.hs1{width:180px;height:180px;border:1px solid var(--glass-line);top:16%;right:12%;animation:spinSlow 26s linear infinite}
+.hs2{width:10px;height:10px;background:var(--acc);top:26%;right:30%;box-shadow:0 0 24px var(--acc)}
+.hs3{width:340px;height:340px;border:1px dashed var(--glass-line);bottom:8%;left:-90px;animation:spinSlow 40s linear infinite reverse}
+.hs4{font-family:var(--fd);color:var(--acc);top:58%;right:6%;font-size:2rem;animation:floaty 7s ease-in-out infinite}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(20deg)}}
+.hero-glow{position:absolute;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,var(--acc-soft),transparent 65%);left:var(--gx,30%);top:var(--gy,30%);transform:translate(-50%,-50%);transition:left .8s var(--ease),top .8s var(--ease)}
+.hero-grid{display:grid;grid-template-columns:1.35fr .85fr;gap:40px;align-items:center}
+.hero-tag{display:inline-flex;align-items:center;gap:10px;margin-bottom:30px}
+.hero-tag::before{content:"";width:34px;height:1px;background:var(--acc)}
+.hero h1{font-size:clamp(2rem,4.6vw,4.15rem);font-weight:600;max-width:15ch}
+.hero h1 .accent{color:var(--acc);font-style:normal;position:relative;white-space:nowrap}
+.hero h1 .arr{display:inline-block;color:var(--acc);transform:translateY(2px)}
+.hero-sub{margin:28px 0 38px;max-width:46ch;color:var(--ink2);font-size:1.05rem}
+.hero-cta{display:flex;gap:16px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:34px;margin-top:56px;flex-wrap:wrap}
+.hero-meta b{display:block;font-family:var(--fd);font-size:1.05rem;color:var(--ink);font-weight:600}
+.hero-right{position:relative;height:480px}
+.h-card{position:absolute;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-line);border-radius:var(--r-l);padding:22px;box-shadow:var(--sh)}
+.hc1{top:6%;right:4%;width:238px;animation:floaty 8s ease-in-out infinite}
+.hc2{top:40%;left:2%;width:214px;animation:floaty 9s 1s ease-in-out infinite}
+.hc3{bottom:2%;right:14%;width:198px;animation:floaty 7s .5s ease-in-out infinite}
+.h-card .mono{margin-bottom:10px;display:block}
+.h-val{font-family:var(--fd);font-size:2rem;font-weight:700;color:var(--acc)}
+.spark{display:flex;align-items:flex-end;gap:5px;height:44px;margin-top:14px}
+.spark i{flex:1;background:var(--acc);opacity:.85;border-radius:3px;transform-origin:bottom;animation:spark 2.4s var(--ease) infinite}
+.spark i:nth-child(1){height:30%}.spark i:nth-child(2){height:52%;animation-delay:.15s}.spark i:nth-child(3){height:38%;animation-delay:.3s}.spark i:nth-child(4){height:70%;animation-delay:.45s}.spark i:nth-child(5){height:58%;animation-delay:.6s}.spark i:nth-child(6){height:92%;animation-delay:.75s;background:var(--acc2)}
+@keyframes spark{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.55)}}
+.dotrow{display:flex;align-items:center;gap:9px;font-size:.85rem;font-weight:600}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--ok);position:relative}
+.pulse::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid var(--ok);animation:pl 1.8s ease-out infinite}
+@keyframes pl{from{transform:scale(.4);opacity:1}to{transform:scale(1.4);opacity:0}}
+.mini-avs{display:flex;margin-top:14px}
+.mini-avs img{width:32px;height:32px;border-radius:50%;border:2px solid var(--card);margin-left:-9px}
+.mini-avs img:first-child{margin:0}
+.ring{width:92px;height:92px;margin:6px auto 10px}
+.ring circle{fill:none;stroke-width:6}
+.ring .tr{stroke:var(--line)}
+.ring .pr{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:276;stroke-dashoffset:276;animation:ring 2s 1s var(--ease) forwards;transform:rotate(-90deg);transform-origin:center}
+@keyframes ring{to{stroke-dashoffset:8}}
+.ring-t{text-align:center;font-family:var(--fd);font-weight:600;font-size:.85rem}
+.hero-scroll{position:absolute;bottom:86px;left:40px;display:flex;align-items:center;gap:12px}
+.hero-scroll .line{width:1px;height:44px;background:var(--line);position:relative;overflow:hidden}
+.hero-scroll .line::after{content:"";position:absolute;inset:0;background:var(--acc);animation:scrollLine 1.8s var(--ease) infinite}
+@keyframes scrollLine{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;position:relative;margin-top:80px;background:var(--bg2)}
+.mq-track{display:flex;width:max-content;animation:mq 30s linear infinite}
+.marquee:hover .mq-track{animation-play-state:paused}
+.mq-track span{font-family:var(--fd);font-weight:500;font-size:1rem;padding:20px 0;display:flex;align-items:center;gap:36px;white-space:nowrap;color:var(--ink2)}
+.mq-track span i{color:var(--acc);font-style:normal}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ============ SECTIONS ============ */
+.sec{padding:120px 0;position:relative}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:64px;flex-wrap:wrap}
+.label{display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;color:var(--acc)}
+.label::before{content:"";width:8px;height:8px;background:var(--acc);transform:rotate(45deg)}
+.sec h2{font-size:clamp(1.8rem,3.4vw,3rem);max-width:22ch}
+.sec-link{font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:10px;color:var(--ink2);transition:.3s}
+.sec-link:hover{color:var(--acc);gap:16px}
+.stats{border:1px solid var(--line);border-radius:var(--r-l);background:var(--card);display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden}
+.stat{padding:44px 36px;border-right:1px solid var(--line);position:relative;overflow:hidden;transition:background .4s}
+.stat:last-child{border-right:0}
+.stat:hover{background:var(--card2)}
+.stat::before{content:"";position:absolute;top:0;left:0;width:100%;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.stat:hover::before{transform:scaleX(1)}
+.stat b{font-family:var(--fd);font-size:clamp(2rem,3.6vw,3rem);font-weight:700;display:block;color:var(--ink)}
+.stat b em{font-style:normal;color:var(--acc)}
+.stat span{color:var(--ink2);font-size:.9rem}
+.svc-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.svc-mini{border:1px solid var(--line);border-radius:var(--r-m);padding:28px;background:var(--card);display:flex;flex-direction:column;gap:44px;transition:transform .4s var(--ease),border-color .4s,background .4s;position:relative;overflow:hidden}
+.svc-mini::after{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),var(--acc-soft),transparent 70%);opacity:0;transition:opacity .4s}
+.svc-mini:hover::after{opacity:1}
+.svc-mini:hover{transform:translateY(-8px);border-color:var(--glass-line)}
+.svc-mini .num{font-family:var(--fm);font-size:.7rem;color:var(--acc)}
+.svc-mini h3{font-size:1rem;margin-top:10px}
+.svc-mini svg{width:26px;height:26px;stroke:var(--acc);fill:none;stroke-width:1.6;margin-top:16px}
+.about-t{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
+.about-t .img-wrap{border-radius:var(--r-l);overflow:hidden;position:relative}
+.about-t .img-wrap img{width:100%;height:520px;object-fit:cover;transform:scale(1.06)}
+.about-t .img-tag{position:absolute;bottom:20px;left:20px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--glass-line);padding:12px 18px;border-radius:12px;font-family:var(--fm);font-size:.7rem;letter-spacing:.12em}
+.about-t p.big{font-size:1.25rem;line-height:1.7;color:var(--ink);margin:26px 0}
+.vals{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 36px}
+.vals span{border:1px solid var(--line);border-radius:99px;padding:9px 18px;font-size:.82rem;font-weight:600;transition:.3s}
+.vals span:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-2px)}
+.case-feat{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+.cf-card{position:relative;border-radius:var(--r-l);overflow:hidden;min-height:460px;display:flex;align-items:flex-end;border:1px solid var(--line)}
+.cf-card.small{min-height:460px}
+.cf-card img{position:absolute;inset:0;width:100%;height:112%;object-fit:cover;transition:transform 1s var(--ease);will-change:transform}
+.cf-card:hover img{transform:scale(1.04)}
+.cf-card::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(6,7,10,.88) 8%,transparent 60%)}
+.cf-body{position:relative;z-index:2;padding:36px;width:100%}
+.cf-body .tag{font-family:var(--fm);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.cf-body h3{font-size:clamp(1.2rem,2vw,1.7rem);margin:12px 0;color:#fff}
+.cf-body .res{color:#c9cdd8;font-size:.9rem;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.cf-body .res b{color:var(--acc);font-family:var(--fd)}
+.cf-go{position:absolute;top:24px;right:24px;z-index:2;width:52px;height:52px;border-radius:50%;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-line);display:grid;place-items:center;color:#fff;transition:.4s var(--ease)}
+.cf-card:hover .cf-go{background:var(--acc);color:var(--acc-ink);transform:rotate(45deg)}
+.quote-strip{border:1px solid var(--line);border-radius:var(--r-l);padding:70px 60px;background:var(--card);position:relative;overflow:hidden}
+.quote-strip .q-mark{position:absolute;top:-30px;right:30px;font-family:var(--fd);font-size:14rem;color:var(--acc-soft);line-height:1;pointer-events:none}
+.quote-strip blockquote{font-size:clamp(1.2rem,2.2vw,1.7rem);font-weight:600;line-height:1.55;max-width:34ch;font-family:var(--fb)}
+.quote-strip cite{display:flex;align-items:center;gap:14px;margin-top:30px;font-style:normal;color:var(--ink2);font-size:.9rem}
+.quote-strip cite img{width:46px;height:46px;border-radius:50%}
+.blog-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.post-card{border:1px solid var(--line);border-radius:var(--r-m);overflow:hidden;background:var(--card);transition:transform .4s var(--ease),border-color .4s;display:block}
+.post-card:hover{transform:translateY(-8px);border-color:var(--glass-line)}
+.post-card .im{overflow:hidden;height:210px}
+.post-card img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.post-card:hover img{transform:scale(1.07)}
+.post-card .bd{padding:24px}
+.pc-meta{display:flex;gap:14px;align-items:center;font-family:var(--fm);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-bottom:14px;flex-wrap:wrap}
+.pc-meta b{color:var(--acc);font-weight:500}
+.post-card h3{font-size:1.02rem;line-height:1.4;margin-bottom:10px}
+.post-card p{color:var(--ink2);font-size:.88rem}
+.cta-band{border-radius:var(--r-l);background:var(--acc);color:var(--acc-ink);padding:90px 60px;display:flex;justify-content:space-between;align-items:center;gap:40px;flex-wrap:wrap;position:relative;overflow:hidden}
+.cta-band::before{content:"✦";position:absolute;right:-40px;top:-70px;font-size:20rem;opacity:.12;font-family:var(--fd)}
+.cta-band h2{font-size:clamp(1.8rem,3.6vw,3.2rem);max-width:16ch}
+.cta-band .btn{background:var(--acc-ink);color:var(--acc)}
+.cta-band .btn:hover{transform:translateY(-3px) rotate(-1deg)}
+
+/* ============ PAGE HERO ============ */
+.p-hero{padding:180px 0 80px;position:relative;overflow:hidden}
+.p-hero .hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:88px 88px;mask-image:radial-gradient(ellipse 70% 90% at 30% 0,#000,transparent 75%);opacity:.5}
+.crumbs{display:flex;gap:12px;align-items:center;margin-bottom:30px;flex-wrap:wrap}
+.crumbs a{color:var(--ink2);transition:.3s}.crumbs a:hover{color:var(--acc)}
+.crumbs i{color:var(--acc);font-style:normal}
+.p-hero h1{font-size:clamp(2rem,5.4vw,4.4rem);max-width:20ch}
+.p-hero .desc{margin-top:26px;max-width:56ch;color:var(--ink2);font-size:1.05rem}
+.p-hero .ph-num{position:absolute;right:-20px;bottom:-60px;font-family:var(--fd);font-weight:800;font-size:clamp(8rem,22vw,20rem);color:transparent;-webkit-text-stroke:1px var(--line);pointer-events:none;line-height:1}
+
+/* ============ ABOUT ============ */
+.mission{font-size:clamp(1.4rem,2.8vw,2.2rem);font-weight:600;font-family:var(--fb);line-height:1.5;max-width:32ch}
+.mission em{color:var(--acc);font-style:normal}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px}
+.tl{position:relative;padding-left:44px}
+.tl::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:1px;background:var(--line)}
+.tl-item{position:relative;padding-bottom:48px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:-40px;top:6px;width:11px;height:11px;background:var(--bg);border:2px solid var(--acc);transform:rotate(45deg);transition:.3s}
+.tl-item:hover::before{background:var(--acc);box-shadow:0 0 18px var(--acc)}
+.tl-item .yr{font-family:var(--fm);color:var(--acc);font-size:.75rem;letter-spacing:.14em}
+.tl-item h3{font-size:1.1rem;margin:10px 0 8px}
+.tl-item p{color:var(--ink2);font-size:.92rem;max-width:52ch}
+.why-list{display:flex;flex-direction:column}
+.why{display:flex;gap:26px;padding:30px 0;border-bottom:1px solid var(--line);transition:padding-left .35s var(--ease)}
+.why:hover{padding-left:14px}
+.why .n{font-family:var(--fm);color:var(--acc);font-size:.8rem;padding-top:4px}
+.why h3{font-size:1.05rem;margin-bottom:8px}
+.why p{color:var(--ink2);font-size:.92rem}
+.values-g{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:70px}
+.value-c{border:1px solid var(--line);border-radius:var(--r-m);padding:34px 28px;background:var(--card);transition:.4s var(--ease)}
+.value-c:hover{transform:translateY(-8px);border-color:var(--acc)}
+.value-c svg{width:28px;height:28px;stroke:var(--acc);fill:none;stroke-width:1.5;margin-bottom:20px}
+.value-c h3{font-size:1rem;margin-bottom:10px}
+.value-c p{color:var(--ink2);font-size:.86rem}
+
+/* ============ SERVICES ============ */
+.svc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.svc-card{border:1px solid var(--line);border-radius:var(--r-l);padding:44px;background:var(--card);position:relative;overflow:hidden;transition:transform .45s var(--ease),border-color .45s;display:block;transform-style:preserve-3d}
+.svc-card::after{content:"";position:absolute;inset:0;background:radial-gradient(340px circle at var(--mx,50%) var(--my,50%),var(--acc-soft),transparent 70%);opacity:0;transition:opacity .4s;pointer-events:none}
+.svc-card:hover::after{opacity:1}
+.svc-card:hover{border-color:var(--glass-line)}
+.svc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:60px}
+.svc-top svg{width:34px;height:34px;stroke:var(--acc);fill:none;stroke-width:1.5}
+.svc-top .num{font-family:var(--fm);font-size:.72rem;color:var(--ink2)}
+.svc-card h3{font-size:1.35rem;margin-bottom:14px}
+.svc-card>p{color:var(--ink2);font-size:.95rem;max-width:52ch}
+.svc-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.svc-tags span{font-family:var(--fm);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:6px 12px;border-radius:99px;color:var(--ink2)}
+.svc-arrow{position:absolute;right:38px;bottom:36px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:.4s var(--ease)}
+.svc-card:hover .svc-arrow{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);transform:rotate(45deg)}
+
+/* ============ SERVICE DETAIL ============ */
+.sd-grid{display:grid;grid-template-columns:1.5fr .9fr;gap:60px;align-items:start}
+.sd-visual{border-radius:var(--r-l);overflow:hidden;margin-bottom:60px;position:relative;height:340px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--card2),var(--card));border:1px solid var(--line)}
+.sd-visual svg{width:110px;height:110px;stroke:var(--acc);fill:none;stroke-width:1.2}
+.sd-visual .bg-num{position:absolute;font-family:var(--fd);font-weight:800;font-size:16rem;color:transparent;-webkit-text-stroke:1px var(--line);right:-30px;bottom:-70px}
+.sd-body h2{font-size:1.5rem;margin-bottom:22px}
+.sd-body>p{color:var(--ink2);font-size:1.02rem;line-height:1.8}
+.benefits{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.benefit{border:1px solid var(--line);border-radius:var(--r-m);padding:24px;display:flex;gap:16px;background:var(--card);transition:.35s}
+.benefit:hover{border-color:var(--acc);transform:translateY(-4px)}
+.benefit svg{width:22px;height:22px;stroke:var(--acc);fill:none;stroke-width:2;flex-shrink:0;margin-top:2px}
+.benefit h4{font-size:.92rem;font-family:var(--fb);font-weight:700;margin-bottom:6px}
+.benefit p{font-size:.82rem;color:var(--ink2)}
+.steps{counter-reset:st;margin-top:10px}
+.step{display:flex;gap:28px;padding:28px 0;border-bottom:1px solid var(--line)}
+.step::before{counter-increment:st;content:"0" counter(st);font-family:var(--fd);font-weight:700;color:var(--acc);font-size:1.2rem;min-width:44px}
+.step h4{font-size:1rem;font-family:var(--fb);font-weight:700;margin-bottom:6px}
+.step p{color:var(--ink2);font-size:.9rem}
+.sd-side{position:sticky;top:110px;display:flex;flex-direction:column;gap:18px}
+.price-card{border:1px solid var(--line);border-radius:var(--r-l);padding:32px;background:var(--card);transition:.35s}
+.price-card:hover{border-color:var(--glass-line);transform:translateY(-4px)}
+.price-card.hl{border-color:var(--acc);background:linear-gradient(160deg,var(--acc-soft),var(--card) 55%)}
+.price-card .pc-n{font-family:var(--fm);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.price-card.hl .pc-n{color:var(--acc)}
+.price-card .pr{font-family:var(--fd);font-size:1.6rem;font-weight:700;margin:12px 0 16px}
+.price-card ul{list-style:none;display:flex;flex-direction:column;gap:9px;margin-bottom:22px}
+.price-card li{font-size:.85rem;color:var(--ink2);display:flex;gap:10px}
+.price-card li::before{content:"→";color:var(--acc);font-weight:700}
+.faq{margin-top:80px;max-width:820px}
+.faq-it{border-bottom:1px solid var(--line)}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:26px 0;text-align:left;font-weight:700;font-size:1.02rem;font-family:var(--fb)}
+.faq-q i{font-style:normal;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:.4s var(--ease);flex-shrink:0;font-weight:400;font-size:1.2rem}
+.faq-it.open .faq-q i{transform:rotate(45deg);background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .5s var(--ease)}
+.faq-a p{padding:0 44px 26px 0;color:var(--ink2);font-size:.94rem}
+
+/* ============ PROJECTS ============ */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:50px}
+.f-btn{border:1px solid var(--line);border-radius:99px;padding:11px 24px;font-weight:600;font-size:.85rem;color:var(--ink2);transition:.35s;display:inline-flex;gap:8px;align-items:center}
+.f-btn em{font-style:normal;font-family:var(--fm);font-size:.64rem;opacity:.7}
+.f-btn:hover{border-color:var(--acc);color:var(--acc)}
+.f-btn.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.masonry{columns:3;column-gap:18px}
+.m-item{break-inside:avoid;margin-bottom:18px;border-radius:var(--r-l);overflow:hidden;position:relative;border:1px solid var(--line);display:block;transition:border-color .4s}
+.m-item:hover{border-color:var(--glass-line)}
+.m-item img{width:100%;transition:transform .9s var(--ease)}
+.m-item:hover img{transform:scale(1.06)}
+.m-item::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(6,7,10,.85),transparent 55%);opacity:.9;transition:.4s}
+.m-info{position:absolute;bottom:0;left:0;right:0;padding:26px;z-index:2}
+.m-info .tag{font-family:var(--fm);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.m-info h3{color:#fff;font-size:1.1rem;margin-top:8px}
+.m-plus{position:absolute;top:20px;right:20px;z-index:2;width:44px;height:44px;border-radius:50%;background:var(--glass);backdrop-filter:blur(8px);border:1px solid var(--glass-line);display:grid;place-items:center;color:#fff;opacity:0;transform:scale(.6);transition:.4s var(--ease)}
+.m-item:hover .m-plus{opacity:1;transform:scale(1)}
+.m-item.hide{display:none}
+
+/* ============ CASE DETAIL ============ */
+.cs-cover{border-radius:var(--r-l);overflow:hidden;position:relative;height:520px;margin-bottom:60px;border:1px solid var(--line)}
+.cs-cover img{width:100%;height:100%;object-fit:cover}
+.cs-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(6,7,10,.65),transparent 55%)}
+.cs-cover .play{position:absolute;inset:0;margin:auto;width:88px;height:88px;border-radius:50%;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--glass-line);display:grid;place-items:center;color:#fff;z-index:2;transition:.4s}
+.cs-cover .play:hover{background:var(--acc);color:var(--acc-ink);transform:scale(1.08)}
+.cs-meta{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;border:1px solid var(--line);border-radius:var(--r-l);padding:36px;margin-bottom:80px;background:var(--card)}
+.cs-meta div span{display:block;color:var(--ink2);font-size:.78rem;margin-bottom:8px}
+.cs-meta div b{font-size:1rem}
+.cs-cols{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-bottom:80px}
+.cs-cols h2{font-size:1.4rem;margin-bottom:20px;display:flex;gap:14px;align-items:center}
+.cs-cols h2 i{font-style:normal;color:var(--acc);font-family:var(--fm);font-size:.8rem}
+.cs-cols p{color:var(--ink2);line-height:1.85}
+.tech-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:80px}
+.tech-row span{font-family:var(--fm);font-size:.7rem;letter-spacing:.1em;border:1px solid var(--line);border-radius:99px;padding:10px 20px;transition:.3s}
+.tech-row span:hover{border-color:var(--acc);color:var(--acc)}
+.cs-gal{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:80px}
+.cs-gal img{border-radius:var(--r-l);border:1px solid var(--line);width:100%;height:380px;object-fit:cover;transition:transform .6s var(--ease)}
+.cs-gal img:hover{transform:scale(1.02)}
+.cs-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:90px}
+.cs-stat{border:1px solid var(--line);border-radius:var(--r-l);padding:46px 36px;text-align:center;background:var(--card);transition:.4s}
+.cs-stat:hover{border-color:var(--acc);transform:translateY(-6px)}
+.cs-stat b{font-family:var(--fd);font-size:clamp(2rem,4vw,3.2rem);font-weight:700;color:var(--acc);display:block}
+.cs-stat span{color:var(--ink2);font-size:.9rem;display:block;margin-top:10px}
+.next-case{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:var(--r-l);padding:44px 50px;transition:.4s;background:var(--card)}
+.next-case:hover{border-color:var(--acc);transform:translateY(-4px)}
+.next-case .mono{margin-bottom:10px;display:block}
+.next-case h3{font-size:1.5rem}
+
+/* ============ TEAM ============ */
+.team-g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tm{position:relative;border-radius:var(--r-l);overflow:hidden;border:1px solid var(--line);height:460px}
+.tm img{width:100%;height:100%;object-fit:cover;filter:grayscale(1);transition:filter .6s,transform .8s var(--ease)}
+.tm:hover img{filter:grayscale(0);transform:scale(1.05)}
+.tm-base{position:absolute;bottom:0;left:0;right:0;padding:26px;z-index:2;background:linear-gradient(to top,rgba(6,7,10,.9),transparent)}
+.tm-base h3{color:#fff;font-size:1.1rem}
+.tm-base span{color:var(--acc);font-family:var(--fm);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase}
+.tm-more{position:absolute;inset:auto 0 0 0;z-index:3;background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--glass-line);padding:22px 26px;transform:translateY(101%);transition:transform .5s var(--ease)}
+.tm:hover .tm-more{transform:none}
+.tm-more .exp{font-size:.8rem;color:var(--ink2);margin-bottom:12px}
+.tm-more .exp b{color:var(--ink)}
+.tm-sk{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tm-sk span{font-size:.68rem;font-weight:700;border:1px solid var(--glass-line);padding:5px 12px;border-radius:99px}
+.tm-soc{display:flex;gap:8px}
+.tm-soc a{width:34px;height:34px;border-radius:10px;border:1px solid var(--glass-line);display:grid;place-items:center;font-size:.72rem;font-weight:700;transition:.3s}
+.tm-soc a:hover{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+
+/* ============ TESTIMONIALS ============ */
+.tst-wrap{position:relative}
+.tst-track{display:flex;transition:transform .7s var(--ease)}
+.tst-slide{min-width:100%;padding:0 4px}
+.tst{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--glass-line);border-radius:var(--r-l);padding:56px;display:grid;grid-template-columns:auto 1fr;gap:44px;align-items:center;box-shadow:var(--sh)}
+.tst .av{width:110px;height:110px;border-radius:28px;object-fit:cover;border:2px solid var(--acc)}
+.stars{color:var(--acc);letter-spacing:4px;margin-bottom:18px;font-size:.9rem}
+.tst blockquote{font-size:1.2rem;line-height:1.7;font-weight:500}
+.tst .who{margin-top:26px;display:flex;align-items:center;gap:14px}
+.tst .who b{display:block}
+.tst .who span{color:var(--ink2);font-size:.85rem}
+.tst.video-tst{cursor:pointer}
+.tst .vplay{width:110px;height:110px;border-radius:28px;position:relative;overflow:hidden;border:2px solid var(--acc)}
+.tst .vplay img{width:100%;height:100%;object-fit:cover}
+.tst .vplay::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;background:rgba(6,7,10,.45);color:#fff;font-size:1.2rem}
+.tst-nav{display:flex;justify-content:space-between;align-items:center;margin-top:36px}
+.tst-dots{display:flex;gap:8px}
+.tst-dots i{width:26px;height:3px;background:var(--line);border-radius:2px;position:relative;overflow:hidden;cursor:pointer}
+.tst-dots i.on::after{content:"";position:absolute;inset:0;background:var(--acc);animation:dotp 6s linear forwards}
+@keyframes dotp{from{transform:translateX(-100%)}to{transform:none}}
+.tst-arr{display:flex;gap:10px}
+.tst-arr button{width:50px;height:50px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:.3s}
+.tst-arr button:hover{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+
+/* ============ BLOG ============ */
+.blog-tools{display:flex;justify-content:space-between;gap:24px;margin-bottom:44px;flex-wrap:wrap;align-items:center}
+.search{position:relative;flex:0 0 340px}
+.search input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 48px 15px 20px;color:var(--ink);font-family:var(--fb);font-size:16px;transition:.3s;outline:none}
+.search input:focus{border-color:var(--acc)}
+.search svg{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--ink2);fill:none;stroke-width:2}
+.blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.no-res{padding:80px;text-align:center;color:var(--ink2);border:1px dashed var(--line);border-radius:var(--r-l);grid-column:1/-1}
+.art-cover{border-radius:var(--r-l);overflow:hidden;height:460px;margin-bottom:56px;border:1px solid var(--line)}
+.art-cover img{width:100%;height:100%;object-fit:cover}
+.art-body{max-width:760px;margin:0 auto}
+.art-body p{color:var(--ink2);line-height:1.9;margin-bottom:26px;font-size:1.04rem}
+.art-body h2{font-size:1.5rem;margin:44px 0 20px}
+.art-quote{border-left:3px solid var(--acc);padding:14px 0 14px 34px;font-size:1.3rem;font-weight:600;line-height:1.6;color:var(--ink);margin:44px 0;font-family:var(--fb)}
+.art-tags{display:flex;gap:10px;margin:50px 0;flex-wrap:wrap}
+.art-tags span{font-family:var(--fm);font-size:.68rem;border:1px solid var(--line);padding:8px 16px;border-radius:99px}
+.author{display:flex;gap:22px;align-items:center;border:1px solid var(--line);border-radius:var(--r-l);padding:30px;background:var(--card);margin:60px 0}
+.author img{width:74px;height:74px;border-radius:50%}
+.author b{display:block;font-size:1.02rem}
+.author span{color:var(--ink2);font-size:.85rem}
+
+/* ============ CAREERS ============ */
+.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:90px}
+.perk{border:1px solid var(--line);border-radius:var(--r-m);padding:30px;background:var(--card);transition:.35s}
+.perk:hover{transform:translateY(-6px);border-color:var(--acc)}
+.perk i{font-style:normal;font-size:1.6rem;display:block;margin-bottom:16px}
+.perk h3{font-size:.98rem;margin-bottom:8px}
+.perk p{color:var(--ink2);font-size:.84rem}
+.vac{border:1px solid var(--line);border-radius:var(--r-l);margin-bottom:14px;overflow:hidden;background:var(--card);transition:border-color .3s}
+.vac.open{border-color:var(--glass-line)}
+.vac-q{width:100%;display:flex;justify-content:space-between;align-items:center;padding:30px 36px;gap:20px;text-align:left}
+.vac-q h3{font-size:1.15rem}
+.vac-meta{display:flex;gap:12px;margin-top:10px;flex-wrap:wrap}
+.vac-meta span{font-family:var(--fm);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:5px 12px;border-radius:99px;color:var(--ink2)}
+.vac-sal{font-family:var(--fd);font-weight:600;color:var(--acc);white-space:nowrap;font-size:1rem}
+.vac-a{max-height:0;overflow:hidden;transition:max-height .55s var(--ease)}
+.vac-a-in{padding:0 36px 34px;border-top:1px solid var(--line);padding-top:26px;color:var(--ink2);font-size:.94rem}
+.vac-a-in ul{margin:14px 0 22px 20px;display:flex;flex-direction:column;gap:8px}
+.car-grid{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start;margin-top:90px}
+
+/* ============ FORMS ============ */
+.form{display:flex;flex-direction:column;gap:18px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.f-field{display:flex;flex-direction:column;gap:8px}
+.f-field label{font-size:.78rem;font-weight:700;color:var(--ink2);letter-spacing:.04em}
+.f-field input,.f-field textarea,.f-field select{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 18px;color:var(--ink);font-family:var(--fb);font-size:16px;transition:.3s;outline:none;width:100%;appearance:none}
+.f-field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239aa1b2' fill='none' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center}
+.f-field textarea{min-height:120px;resize:vertical}
+.f-field input:focus,.f-field textarea:focus,.f-field select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.cap{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:12px;padding:14px 18px;background:var(--card);cursor:pointer;user-select:none}
+.cap .box{width:24px;height:24px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;transition:.3s;flex-shrink:0}
+.cap.on .box{background:var(--ok);border-color:var(--ok)}
+.cap .box svg{opacity:0;transform:scale(.4);transition:.3s var(--ease)}
+.cap.on .box svg{opacity:1;transform:scale(1)}
+.cap small{color:var(--ink2);font-size:.8rem}
+.cap.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.form-ok{border:1px solid var(--acc);border-radius:var(--r-l);padding:50px;text-align:center;background:var(--acc-soft)}
+.form-ok .ok-i{width:66px;height:66px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;margin:0 auto 22px}
+.form-ok h3{margin-bottom:10px}
+.form-ok p{color:var(--ink2)}
+.file-lb{display:inline-flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:12px;padding:16px 20px;color:var(--ink2);font-size:.86rem;cursor:pointer;transition:.3s}
+.file-lb:hover{border-color:var(--acc);color:var(--acc)}
+.file-lb input{display:none}
+
+/* ============ CONTACTS ============ */
+.con-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:60px;align-items:start}
+.con-list{display:flex;flex-direction:column}
+.con-it{display:flex;gap:22px;padding:26px 0;border-bottom:1px solid var(--line)}
+.con-it .ic{width:50px;height:50px;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;flex-shrink:0;transition:.3s}
+.con-it:hover .ic{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.con-it span{display:block;font-size:.74rem;color:var(--ink2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.1em}
+.con-it b{font-size:1.02rem}
+.map-box{border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;margin-top:70px;position:relative;background:var(--card)}
+.map-box svg{display:block;width:100%;height:440px}
+.map-pin-lb{position:absolute;top:26px;left:26px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--glass-line);padding:16px 22px;border-radius:14px}
+.map-pin-lb b{display:block;font-size:.95rem}
+.map-pin-lb span{color:var(--ink2);font-size:.8rem}
+.pin-ring{animation:pl 2s ease-out infinite;transform-origin:center}
+.hours{display:grid;grid-template-columns:auto auto;gap:6px 30px;font-size:.9rem}
+.hours span{color:var(--ink2)}.hours b{font-weight:600}
+
+/* ============ FOOTER ============ */
+footer{background:var(--bg2);border-top:1px solid var(--line);padding:90px 0 0;margin-top:60px;position:relative;overflow:hidden}
+.ft-word{font-family:var(--fd);font-weight:800;font-size:clamp(3.4rem,13vw,11.5rem);line-height:.9;color:transparent;-webkit-text-stroke:1px var(--line);margin-bottom:70px;transition:.6s;user-select:none}
+.ft-word:hover{-webkit-text-stroke:1px var(--acc)}
+.ft-grid{display:grid;grid-template-columns:1.3fr .7fr .7fr 1fr;gap:50px;padding-bottom:70px}
+.ft-grid h4{font-family:var(--fm);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);margin-bottom:24px;font-weight:500}
+.ft-grid a{display:block;color:var(--ink2);font-size:.92rem;padding:6px 0;transition:.3s}
+.ft-grid a:hover{color:var(--acc);padding-left:8px}
+.ft-about p{color:var(--ink2);font-size:.92rem;max-width:34ch;margin:18px 0 26px}
+.ft-soc{display:flex;gap:10px}
+.ft-soc a{width:42px;height:42px;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;padding:0;transition:.3s}
+.ft-soc a:hover{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);padding:0;transform:translateY(-3px)}
+.sub-form{display:flex;gap:10px;margin-top:6px}
+.sub-form input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;color:var(--ink);outline:none;font-family:var(--fb);transition:.3s;font-size:16px;min-width:0}
+.sub-form input:focus{border-color:var(--acc)}
+.ft-bottom{border-top:1px solid var(--line);padding:26px 0;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:.8rem;color:var(--ink2)}
+.ft-bottom a:hover{color:var(--acc)}
+
+/* ============ MODAL / CHAT / TOAST ============ */
+.overlay{position:fixed;inset:0;z-index:350;background:rgba(5,6,10,.6);backdrop-filter:blur(8px);display:grid;place-items:center;opacity:0;visibility:hidden;transition:.4s;padding:20px}
+.overlay.open{opacity:1;visibility:visible}
+.modal{background:var(--bg2);border:1px solid var(--glass-line);border-radius:var(--r-l);padding:48px;max-width:520px;width:100%;transform:translateY(30px) scale(.97);transition:.5s var(--ease);max-height:90vh;overflow:auto;position:relative}
+.overlay.open .modal{transform:none}
+.modal .x{position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;transition:.3s}
+.modal .x:hover{background:var(--err);border-color:var(--err);color:#fff;transform:rotate(90deg)}
+.modal h3{font-size:1.4rem;margin-bottom:8px}
+.modal .sub{color:var(--ink2);font-size:.9rem;margin-bottom:30px}
+.chat-btn{position:fixed;bottom:26px;right:26px;z-index:320;width:62px;height:62px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;box-shadow:0 14px 34px var(--acc-soft);transition:.35s var(--ease)}
+.chat-btn:hover{transform:translateY(-4px) scale(1.05)}
+.chat-btn .badge{position:absolute;top:-2px;right:-2px;width:18px;height:18px;border-radius:50%;background:var(--err);color:#fff;font-size:.6rem;display:grid;place-items:center;font-weight:700}
+.chat-panel{position:fixed;bottom:104px;right:26px;z-index:320;width:360px;max-width:calc(100vw - 40px);background:var(--bg2);border:1px solid var(--glass-line);border-radius:var(--r-l);box-shadow:var(--sh);overflow:hidden;transform:translateY(24px) scale(.96);opacity:0;visibility:hidden;transition:.45s var(--ease)}
+.chat-panel.open{transform:none;opacity:1;visibility:visible}
+.ch-head{padding:20px 24px;background:var(--glass);backdrop-filter:blur(14px);border-bottom:1px solid var(--glass-line);display:flex;gap:14px;align-items:center}
+.ch-head .av{width:42px;height:42px;border-radius:12px;background:var(--acc);display:grid;place-items:center;color:var(--acc-ink);font-family:var(--fd);font-weight:700}
+.ch-head b{display:block;font-size:.95rem}
+.ch-head span{font-size:.74rem;color:var(--ok);display:flex;align-items:center;gap:6px}
+.ch-body{height:300px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:80%;padding:12px 16px;border-radius:14px;font-size:.87rem;line-height:1.5;animation:msgIn .4s var(--ease)}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}}
+.msg.bot{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.msg.user{background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:4px;align-self:flex-end}
+.msg.typing{display:flex;gap:5px;padding:16px}
+.msg.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink2);animation:tp 1s infinite}
+.msg.typing i:nth-child(2){animation-delay:.15s}.msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{transform:none;opacity:.4}50%{transform:translateY(-5px);opacity:1}}
+.ch-quick{display:flex;gap:8px;padding:0 20px 14px;flex-wrap:wrap}
+.ch-quick button{font-size:.72rem;border:1px solid var(--line);border-radius:99px;padding:7px 14px;color:var(--ink2);transition:.3s}
+.ch-quick button:hover{border-color:var(--acc);color:var(--acc)}
+.ch-input{display:flex;gap:10px;padding:16px 20px;border-top:1px solid var(--line)}
+.ch-input input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 16px;color:var(--ink);outline:none;font-family:var(--fb);font-size:16px;min-width:0}
+.ch-input button{width:44px;height:44px;border-radius:11px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex-shrink:0}
+.toasts{position:fixed;bottom:26px;left:26px;z-index:380;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--bg2);border:1px solid var(--glass-line);border-left:3px solid var(--acc);padding:15px 22px;border-radius:12px;font-size:.86rem;box-shadow:var(--sh);animation:tIn .4s var(--ease);max-width:calc(100vw - 52px)}
+.toast.err{border-left-color:var(--err)}
+@keyframes tIn{from{opacity:0;transform:translateX(-20px)}}
+.backtop{position:fixed;bottom:26px;right:100px;z-index:310;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);display:grid;place-items:center;opacity:0;visibility:hidden;transition:.35s}
+.backtop.show{opacity:1;visibility:visible}
+.backtop:hover{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.pt{position:fixed;inset:0;z-index:450;pointer-events:none;display:flex}
+.pt i{flex:1;background:var(--acc);transform:scaleY(0);transform-origin:bottom}
+.pt i:nth-child(2){background:var(--bg2);transition-delay:.05s}
+.pt.in i{animation:ptIn .45s var(--ease) forwards}
+.pt.out i{transform-origin:top;animation:ptOut .45s var(--ease) forwards}
+@keyframes ptIn{to{transform:scaleY(1)}}
+@keyframes ptOut{from{transform:scaleY(1)}to{transform:scaleY(0)}}
+.pt-logo{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fd);font-weight:800;font-size:1.6rem;color:var(--acc-ink);opacity:0}
+.pt.in .pt-logo{animation:ptL .9s var(--ease) forwards}
+@keyframes ptL{20%,70%{opacity:1}0%,100%{opacity:0}}
+
+/* ============ REVEAL ============ */
+[data-rv]{opacity:0;transform:translateY(46px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0ms)}
+[data-rv="left"]{transform:translateX(-46px)}
+[data-rv="right"]{transform:translateX(46px)}
+[data-rv="blur"]{filter:blur(14px);transform:none}
+[data-rv].in{opacity:1;transform:none;filter:blur(0)}
+.split .w{display:inline-block;opacity:0;transform:translateY(.55em);filter:blur(9px);transition:opacity .7s var(--ease) var(--d),transform .8s var(--ease) var(--d),filter .6s var(--ease) var(--d)}
+.split.in .w{opacity:1;transform:none;filter:blur(0)}
+.page{display:none}
+.page.on{display:block;animation:pgIn .6s var(--ease)}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:1200px){
+  .svc-row{grid-template-columns:repeat(2,1fr)}
+  .masonry{columns:2}
+  .values-g,.perks{grid-template-columns:repeat(2,1fr)}
+  .team-g{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:1000px){
+  nav.nav{display:none}
+  .burger{display:block}
+  .hd-acts .btn{display:none}
+  .hd-in{height:66px}
+  .hero{padding-top:130px}
+  .p-hero{padding-top:140px}
+  .hero-grid,.about-t,.sd-grid,.cs-cols,.con-grid,.car-grid,.about-grid{grid-template-columns:1fr}
+  .hero-right{display:none}
+  .sd-side{position:static}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .blog-grid,.blog-row{grid-template-columns:repeat(2,1fr)}
+  .case-feat{grid-template-columns:1fr}
+  .cs-meta,.cs-stats{grid-template-columns:repeat(2,1fr)}
+  .ft-grid{grid-template-columns:1fr 1fr}
+  .tst{grid-template-columns:1fr;padding:36px}
+  .about-grid{gap:50px}
+  .cs-gal{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .container{padding:0 20px}
+  .sec{padding:80px 0}
+  .hd-in{height:62px;gap:10px}
+  .logo{font-size:.92rem;gap:9px}
+  .logo-mark{width:29px;height:29px}
+  .icon-btn{width:38px;height:38px}
+  .lang button{padding:5px 9px}
+  .hero{padding-top:110px;min-height:auto}
+  .hero-scroll{display:none}
+  .ph-num{display:none}
+  .hero-meta{gap:18px;margin-top:44px}
+  .hero-cta{gap:12px}
+  .marquee{margin-top:60px}
+  .p-hero{padding:120px 0 60px}
+  .masonry{columns:1}
+  .blog-grid,.blog-row,.svc-grid,.team-g,.values-g,.perks,.benefits,.f-row,.svc-row{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:1px solid var(--line);padding:32px 26px}
+  .stat:last-child{border-bottom:0}
+  .quote-strip{padding:40px 26px}
+  .cta-band{padding:50px 30px}
+  .search{flex:1 1 100%}
+  .cs-cover{height:300px;margin-bottom:44px}
+  .cs-meta,.cs-cols{margin-bottom:50px}
+  .cs-meta{padding:24px;gap:14px}
+  .modal{padding:32px 24px}
+  .svc-card{padding:30px 24px}
+  .svc-arrow{right:24px;bottom:24px}
+  .sd-visual{height:220px;margin-bottom:40px}
+  .sd-visual .bg-num{font-size:9rem;bottom:-40px}
+  .next-case{padding:28px 24px;flex-direction:column;align-items:flex-start;gap:16px}
+  .cs-gal img{height:220px}
+  .art-cover{height:240px}
+  .about-t .img-wrap img{height:320px}
+  .cf-card,.cf-card.small{min-height:300px}
+  .cf-body{padding:24px}
+  .tst{padding:28px 22px;gap:24px}
+  .tst .av,.tst .vplay{width:74px;height:74px;border-radius:20px}
+  .tst blockquote{font-size:1.02rem}
+  .vac-q{padding:22px 20px;flex-direction:column;align-items:flex-start;gap:12px}
+  .vac-a-in{padding:20px 20px 26px}
+  .con-grid{gap:40px}
+  .map-box svg{height:320px}
+  .map-pin-lb{top:16px;left:16px;padding:12px 16px}
+  .chat-panel{right:12px;bottom:96px;width:calc(100vw - 24px)}
+  .chat-btn{right:16px;bottom:18px;width:56px;height:56px}
+  .backtop{right:16px;bottom:86px;width:44px;height:44px}
+  .toasts{left:16px;bottom:16px}
+  .ft-grid{gap:36px;padding-bottom:50px}
+  footer{padding-top:60px}
+  .sec-head{margin-bottom:44px}
+  .blog-tools{gap:16px}
+  .form-ok{padding:36px 22px}
+}
+@media(max-width:560px){
+  .hero-cta .btn{flex:1 1 100%;justify-content:center}
+  .cs-stats{grid-template-columns:1fr}
+  .cs-meta{grid-template-columns:1fr 1fr}
+  .m-menu a{font-size:1.5rem}
+}
+/* ============ REDUCED MOTION ============ */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  [data-rv],.split .w{opacity:1;transform:none;filter:none}
+  .mq-track{animation:none;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<div class="progress" id="progress"></div>
+<div class="cur-dot" id="curDot"></div>
+<div class="cur-ring" id="curRing"></div>
+
+<div id="loader">
+  <div class="ld-top">
+    <div class="ld-mark"><span class="logo-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span> NOVA®</div>
+    <span class="mono" data-i18n="ld.t">Цифрова агенція · Київ</span>
+  </div>
+  <div>
+    <div class="ld-num" id="ldNum">00</div>
+    <div class="ld-bar"><i id="ldBar"></i></div>
+    <div class="mono ld-word" id="ldWord" data-i18n="ld.w">Готуємо враження…</div>
+  </div>
+</div>
+
+<div class="pt" id="pt"><i></i><i></i><div class="pt-logo">NOVA ✦</div></div>
+
+<header id="header">
+  <div class="container hd-in">
+    <a class="logo" href="#/home" aria-label="NOVA">
+      <span class="logo-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+      NOVA<span style="color:var(--acc)">.</span>
+    </a>
+    <nav class="nav" id="mainNav">
+      <a href="#/home" data-nav="home" data-i18n="nav.home">Головна</a>
+      <a href="#/about" data-nav="about" data-i18n="nav.about">Про нас</a>
+      <a href="#/services" data-nav="services" data-i18n="nav.svc">Послуги</a>
+      <a href="#/projects" data-nav="projects" data-i18n="nav.proj">Проєкти</a>
+      <a href="#/blog" data-nav="blog" data-i18n="nav.blog">Блог</a>
+      <a href="#/careers" data-nav="careers" data-i18n="nav.car">Кар'єра</a>
+      <a href="#/contacts" data-nav="contacts" data-i18n="nav.con">Контакти</a>
+    </nav>
+    <div class="hd-acts">
+      <div class="lang">
+        <button id="langUa" class="on">UA</button>
+        <button id="langEn">EN</button>
+      </div>
+      <button class="icon-btn" id="themeBtn" aria-label="Тема">
+        <svg id="icoMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        <svg id="icoSun" style="display:none" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      </button>
+      <button class="btn prim sm magnetic" data-open="consult"><span class="mg"><span data-i18n="cta.start">Почати проєкт</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <button class="icon-btn burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="m-menu" id="mMenu">
+  <a href="#/home" style="transition-delay:.1s"><span data-i18n="nav.home">Головна</span><span>01</span></a>
+  <a href="#/about" style="transition-delay:.16s"><span data-i18n="nav.about">Про нас</span><span>02</span></a>
+  <a href="#/services" style="transition-delay:.22s"><span data-i18n="nav.svc">Послуги</span><span>03</span></a>
+  <a href="#/projects" style="transition-delay:.28s"><span data-i18n="nav.proj">Проєкти</span><span>04</span></a>
+  <a href="#/blog" style="transition-delay:.34s"><span data-i18n="nav.blog">Блог</span><span>05</span></a>
+  <a href="#/careers" style="transition-delay:.4s"><span data-i18n="nav.car">Кар'єра</span><span>06</span></a>
+  <a href="#/contacts" style="transition-delay:.46s"><span data-i18n="nav.con">Контакти</span><span>07</span></a>
+  <button class="btn prim" data-open="consult"><span class="mg"><span data-i18n="cta.start">Почати проєкт</span> →</span></button>
+</div>
+
+<main id="world">
+
+<!-- ================= HOME ================= -->
+<section class="page" id="page-home">
+  <div class="hero" id="heroSec">
+    <div class="hero-bg">
+      <div class="hero-grid-bg"></div>
+      <div class="hero-glow"></div>
+      <div class="hero-shape hs1"></div>
+      <div class="hero-shape hs2"></div>
+      <div class="hero-shape hs3"></div>
+      <div class="hero-shape hs4">✦</div>
+    </div>
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-tag mono" data-rv>(01) — <span data-i18n="hero.tag">Digital-агенція повного циклу</span></div>
+        <h1 class="split" id="heroTitle">Ми створюємо <em class="accent">цифрові рішення</em>, які допомагають бізнесу <em class="accent">зростати</em> <span class="arr">↗</span></h1>
+        <p class="hero-sub" data-rv style="--d:300ms" data-i18n="hero.sub">Стратегія, дизайн і розробка продуктів, що приносять вимірний результат. Від ідеї до запуску — за 6 тижнів.</p>
+        <div class="hero-cta" data-rv style="--d:420ms">
+          <a href="#/services" class="btn prim magnetic"><span class="mg"><span data-i18n="hero.b1">Наші послуги</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+          <button class="btn ghost magnetic" data-open="consult"><span class="mg" data-i18n="hero.b2">Замовити консультацію</span></button>
+        </div>
+        <div class="hero-meta mono" data-rv style="--d:560ms">
+          <div><b>2016</b><span data-i18n="hero.m1">рік заснування</span></div>
+          <div><b>120+</b><span data-i18n="hero.m2">проєктів</span></div>
+          <div><b>98%</b><span data-i18n="hero.m3">рекомендують нас</span></div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="h-card hc1" data-tilt>
+          <span class="mono" data-i18n="hc1">Конверсія клієнтів</span>
+          <div class="h-val">+180%</div>
+          <div class="spark"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="h-card hc2" data-tilt>
+          <span class="mono" data-i18n="hc2">Зараз у роботі</span>
+          <div class="dotrow"><span class="pulse"></span> Aurora Bank — v2.4</div>
+          <div class="mini-avs">
+            <img src="https://picsum.photos/seed/nova-team-1/64/64" alt="">
+            <img src="https://picsum.photos/seed/nova-team-2/64/64" alt="">
+            <img src="https://picsum.photos/seed/nova-team-3/64/64" alt="">
+          </div>
+        </div>
+        <div class="h-card hc3" data-tilt>
+          <div class="ring"><svg width="92" height="92"><circle class="tr" cx="46" cy="46" r="42"/><circle class="pr" cx="46" cy="46" r="42"/></svg></div>
+          <div class="ring-t">Lighthouse 98/100</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll mono"><span class="line"></span><span data-i18n="hero.scroll">Скрольте</span></div>
+    <div class="marquee"><div class="mq-track" id="mqTrack">
+      <span>Web Development <i>✦</i> UI/UX Design <i>✦</i> Branding <i>✦</i> SEO <i>✦</i> Mobile Apps <i>✦</i> CRM Systems <i>✦</i> Automation <i>✦</i> Digital Marketing <i>✦</i>&nbsp;</span>
+    </div></div>
+  </div>
+
+  <div class="sec" style="padding-top:90px">
+    <div class="container">
+      <div class="stats" data-rv>
+        <div class="stat"><b><span class="count" data-count="8">0</span><em>+</em></b><span data-i18n="st.y">років на ринку</span></div>
+        <div class="stat"><b><span class="count" data-count="120">0</span><em>+</em></b><span data-i18n="st.p">реалізованих проєктів</span></div>
+        <div class="stat"><b><span class="count" data-count="40">0</span><em>+</em></b><span data-i18n="st.t">спеціалістів у команді</span></div>
+        <div class="stat"><b><span class="count" data-count="15">0</span></b><span data-i18n="st.a">міжнародних нагород</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-top:40px">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="label mono">01 / <span data-i18n="hs.l">Що ми робимо</span></span><h2 class="split">Повний цикл цифрового продакшну</h2></div>
+        <a href="#/services" class="sec-link"><span data-i18n="hs.more">Всі послуги</span> →</a>
+      </div>
+      <div class="svc-row" id="svcRowHome"></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="container about-t">
+      <div class="img-wrap" data-rv="left">
+        <img src="https://picsum.photos/seed/nova-office-team/900/1100" alt="Команда NOVA">
+        <div class="img-tag">KYIV · HQ · 2025</div>
+      </div>
+      <div data-rv="right">
+        <span class="label mono">02 / <span data-i18n="ha.l">Про компанію</span></span>
+        <h2 class="split" style="font-size:clamp(1.6rem,2.8vw,2.4rem)">Ми — партнер, а не підрядник</h2>
+        <p class="big">З 2016 року допомагаємо компаніям від стартапів до ентерпрайзу будувати цифрові продукти, які заробляють. Наша місія — <b style="color:var(--acc)">зростання вашого бізнесу через технології</b>.</p>
+        <div class="vals">
+          <span>⚡ Швидкість</span><span>◈ Прозорість</span><span>✦ Якість без компромісів</span><span>↗ Результат у цифрах</span>
+        </div>
+        <a href="#/about" class="btn ghost magnetic"><span class="mg"><span data-i18n="ha.more">Дізнатись більше</span> →</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-top:30px">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="label mono">03 / <span data-i18n="hc.l">Обрані кейси</span></span><h2 class="split">Робота, якою пишаємось</h2></div>
+        <a href="#/projects" class="sec-link"><span data-i18n="hc.more">Всі проєкти</span> →</a>
+      </div>
+      <div class="case-feat">
+        <a class="cf-card" href="#/case/aurora" data-rv>
+          <img src="https://picsum.photos/seed/nova-case-aurora/1200/860" alt="">
+          <div class="cf-go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></div>
+          <div class="cf-body"><span class="tag">Websites · Fintech</span><h3>Aurora Bank — цифровий банкінг</h3><div class="res"><span><b>+180%</b> заявок</span><span><b>98</b> Lighthouse</span></div></div>
+        </a>
+        <a class="cf-card small" href="#/case/fitpulse" data-rv style="--d:150ms">
+          <img src="https://picsum.photos/seed/nova-case-fitpulse/900/860" alt="">
+          <div class="cf-go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></div>
+          <div class="cf-body"><span class="tag">Mobile Apps · Health</span><h3>FitPulse — фітнес-застосунок</h3><div class="res"><span><b>250K</b> завантажень</span><span><b>4.9★</b> рейтинг</span></div></div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-top:40px">
+    <div class="container">
+      <div class="quote-strip" data-rv="blur">
+        <div class="q-mark">”</div>
+        <blockquote>«NOVA перевершили всі очікування. За 4 місяці після запуску нового сайту ми отримали більше лідів, ніж за попередні два роки.»</blockquote>
+        <cite><img src="https://picsum.photos/seed/nova-client-o/92/92" alt=""><span><b>Олег Вернидуб</b><br>CEO, Aurora Bank</span></cite>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="label mono">04 / <span data-i18n="hb.l">Блог</span></span><h2 class="split">Думки та експертиза</h2></div>
+        <a href="#/blog" class="sec-link"><span data-i18n="hb.more">Читати все</span> →</a>
+      </div>
+      <div class="blog-row" id="blogRowHome"></div>
+    </div>
+  </div>
+
+  <div class="sec" style="padding-top:20px">
+    <div class="container">
+      <div class="cta-band" data-rv>
+        <h2 class="split" data-i18n="cta.h">Маєте ідею? Обговорімо.</h2>
+        <button class="btn magnetic" data-open="consult"><span class="mg"><span data-i18n="cta.b">Забронювати консультацію</span> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="page" id="page-about">
+  <div class="p-hero"><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="crumbs mono"><a href="#/home">Home</a> <i>/</i> <span data-i18n="nav.about">Про нас</span></div>
+      <h1 class="split">Агенція, що будує майбутнє бізнесу</h1>
+      <p class="desc" data-rv>Ми поєднуємо стратегію, дизайн та інженерію, щоб створювати продукти, які люблять користувачі та цінує ринок.</p>
+      <div class="ph-num">02</div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:30px">
+    <div class="container">
+      <p class="mission" data-rv="blur">Наша місія — робити складні технології <em>простими та доступними</em> для кожного бізнесу, перетворюючи амбіції на <em>вимірний результат</em>.</p>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="container about-grid">
+      <div>
+        <span class="label mono">01 / Історія</span>
+        <h2 class="split" style="font-size:1.8rem;margin-bottom:50px">Шлях NOVA</h2>
+        <div class="tl">
+          <div class="tl-item" data-rv><span class="yr">2016</span><h3>Заснування у Києві</h3><p>Двоє друзів-розробників та один дизайнер орендують кімнату на Подолі й беруть перше замовлення.</p></div>
+          <div class="tl-item" data-rv style="--d:100ms"><span class="yr">2018</span><h3>Перші 20 проєктів</h3><p>Формуємо повну команду: розробка, дизайн, SEO. Виходимо на перші міжнародні контракти.</p></div>
+          <div class="tl-item" data-rv style="--d:200ms"><span class="yr">2020</span><h3>Міжнародне визнання</h3><p>Нагороди Awwwards та CSS Design Awards. Клієнти з 12 країн.</p></div>
+          <div class="tl-item" data-rv style="--d:300ms"><span class="yr">2022</span><h3>Незламність</h3><p>Команда продовжує працювати та підтримує клієнтів. Запускаємо pro bono проєкти для благодійних фондів.</p></div>
+          <div class="tl-item" data-rv style="--d:400ms"><span class="yr">2024</span><h3>40+ спеціалістів</h3><p>Відкриваємо напрями автоматизації та CRM-інтеграцій. Власний продуктовий R&D.</p></div>
+          <div class="tl-item" data-rv style="--d:500ms"><span class="yr">2025</span><h3>Сьогодні</h3><p>120+ завершених проєктів, 98% клієнтів рекомендують нас партнерам. Далі — більше.</p></div>
+        </div>
+      </div>
+      <div>
+        <span class="label mono">02 / Чому обирають нас</span>
+        <h2 class="split" style="font-size:1.8rem;margin-bottom:30px">Наші переваги</h2>
+        <div class="why-list">
+          <div class="why" data-rv><span class="n">/01</span><div><h3>Результат у цифрах</h3><p>Кожен проєкт має KPI. Ми звітуємо метриками, а не лише красивими макетами.</p></div></div>
+          <div class="why" data-rv style="--d:80ms"><span class="n">/02</span><div><h3>Швидкість без втрати якості</h3><p>MVP за 6 тижнів. Власна дизайн-система та компоненти прискорюють розробку у 2 рази.</p></div></div>
+          <div class="why" data-rv style="--d:160ms"><span class="n">/03</span><div><h3>Прозорий процес</h3><p>Щотижневі демо, доступ до таск-трекера та аналітики 24/7. Ви завжди знаєте, що відбувається.</p></div></div>
+          <div class="why" data-rv style="--d:240ms"><span class="n">/04</span><div><h3>Підтримка після запуску</h3><p>Гарантія 12 місяців, SLA-моніторинг та розвиток продукту разом з вами.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:0">
+    <div class="container">
+      <span class="label mono">03 / Цінності</span>
+      <div class="values-g">
+        <div class="value-c" data-rv data-tilt><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg><h3>Швидкість</h3><p>Рухаємось швидко, але ніколи не жертвуємо якістю заради дедлайну.</p></div>
+        <div class="value-c" data-rv style="--d:100ms" data-tilt><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" transform="rotate(45 12 12)"/></svg><h3>Прозорість</h3><p>Відкриті бюджети, чесні терміни, зрозуміла комунікація.</p></div>
+        <div class="value-c" data-rv style="--d:200ms" data-tilt><svg viewBox="0 0 24 24"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z"/></svg><h3>Майстерність</h3><p>Pixel-perfect у кожному пікселі, чистий код у кожному рядку.</p></div>
+        <div class="value-c" data-rv style="--d:300ms" data-tilt><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><h3>Зростання</h3><p>Ми вимірюємо успіх вашим прибутком, а не власними годинами.</p></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="container">
+      <div class="stats" data-rv>
+        <div class="stat"><b><span class="count" data-count="12">0</span></b><span>країн присутності клієнтів</span></div>
+        <div class="stat"><b><span class="count" data-count="98">0</span><em>%</em></b><span>клієнтів повертаються вдруге</span></div>
+        <div class="stat"><b><span class="count" data-count="6">0</span> <em>тиж</em></b><span>середній термін запуску MVP</span></div>
+        <div class="stat"><b><span class="count" data-count="24">0</span>/7</b><span>підтримка ключових систем</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section class="page" id="page-services">
+  <div class="p-hero"><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="crumbs mono"><a href="#/home">Home</a> <i>/</i> <span data-i18n="nav.svc">Послуги</span></div>
+      <h1 class="split">Послуги, що рухають бізнес</h1>
+      <p class="desc" data-rv>Вісім напрямків — одна мета: ваш результат. Оберіть напрям, щоб побачити деталі, процес та вартість.</p>
+      <div class="ph-num">03</div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:20px">
+    <div class="container">
+      <div class="svc-grid" id="svcGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICE DETAIL ================= -->
+<section class="page" id="page-service">
+  <div class="p-hero"><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="crumbs mono"><a href="#/home">Home</a> <i>/</i> <a href="#/services" data-i18n="nav.svc">Послуги</a> <i>/</i> <span id="sdCrumb">—</span></div>
+      <h1 class="split" id="sdTitle">—</h1>
+      <p class="desc" data-rv id="sdDesc">—</p>
+      <div class="ph-num" id="sdNum">01</div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:10px"><div class="container" id="sdRoot"></div></div>
+</section>
+
+<section class="page" id="page-team-anchor" style="display:none!important"></section>
+
+<!-- ================= PROJECTS ================= -->
+<section class="page" id="page-projects">
+  <div class="p-hero"><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="crumbs mono"><a href="#/home">Home</a> <i>/</i> <span data-i18n="nav.proj">Проєкти</span></div>
+      <h1 class="split">Портфоліо проєктів</h1>
+      <p class="desc" data-rv>Вебсайти, брендинг, мобільні застосунки та маркетингові кампанії. Кожен кейс — історія вимірного результату.</p>
+      <div class="ph-num">04</div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:10px">
+    <div class="container">
+      <div class="filters" id="projFilters">
+        <button class="f-btn on" data-f="all">Всі <em id="cAll"></em></button>
+        <button class="f-btn" data-f="web">Websites <em id="cWeb"></em></button>
+        <button class="f-btn" data-f="branding">Branding <em id="cBr"></em></button>
+        <button class="f-btn" data-f="mobile">Mobile Apps <em id="cMob"></em></button>
+        <button class="f-btn" data-f="marketing">Marketing <em id="cMk"></em></button>
+      </div>
+      <div class="masonry" id="masonry"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CASE DETAIL ================= -->
+<section class="page" id="page-case">
+  <div class="p-hero" style="padding-bottom:40px"><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="crumbs mono"><a href="#/home">Home</a> <i>/</i> <a href="#/projects" data-i18n="nav.proj">Проєкти</a> <i>/</i> <span id="csCrumb">—</span></div>
+      <h1 class="split" id="csTitle">—</h1>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:0"><div class="container" id="csRoot"></div></div>
+</section>
+
+<!-- ================= BLOG ================= -->
+<section class="page" id="page-blog">
+  <div class="p-hero"><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="crumbs mono"><a href="#/home">Home</a> <i>/</i> <span data-i18n="nav.blog">Блог</span></div>
+      <h1 class="split">Блог та інсайти</h1>
+      <p class="desc" data-rv>Пишемо про дизайн, розробку, маркетинг та бізнес — без води, з практикою.</p>
+      <div class="ph-num">05</div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:10px">
+    <div class="container">
+      <div class="blog-tools">
+        <div class="filters" id="blogFilters" style="margin-bottom:0"></div>
+        <div class="search">
+          <input type="text" id="blogSearch" placeholder="Пошук статей…">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        </div>
+      </div>
+      <div class="blog-grid" id="blogGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= POST ================= -->
+<section class="page" id="page-post">
+  <div class="p-hero" style="padding-bottom:40px"><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="crumbs mono"><a href="#/home">Home</a> <i>/</i> <a href="#/blog" data-i18n="nav.blog">Блог</a> <i>/</i> <span id="poCrumb">—</span></div>
+      <h1 class="split" id="poTitle">—</h1>
+      <div class="pc-meta" style="margin-top:26px" id="poMeta"></div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:0"><div class="container" id="poRoot"></div></div>
+</section>
+
+<!-- ================= CAREERS ================= -->
+<section class="page" id="page-careers">
+  <div class="p-hero"><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="crumbs mono"><a href="#/home">Home</a> <i>/</i> <span data-i18n="nav.car">Кар'єра</span></div>
+      <h1 class="split">Приєднуйтесь до NOVA</h1>
+      <p class="desc" data-rv>Ми шукаємо людей, які горять своєю справою. Гібридний формат, навчання за рахунок компанії та команда, з якою хочеться працювати.</p>
+      <div class="ph-num">06</div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:10px">
+    <div class="container">
+      <div class="perks">
+        <div class="perk" data-rv><i>🌍</i><h3>Remote-first</h3><p>Працюйте звідки завгодно. Офіс у центрі Києва — для тих, хто хоче.</p></div>
+        <div class="perk" data-rv style="--d:100ms"><i>📚</i><h3>Навчання</h3><p>$1000/рік на курси, конференції та книжки для кожного.</p></div>
+        <div class="perk" data-rv style="--d:200ms"><i>💙</i><h3>Турбота</h3><p>Медичне страхування, спорт та психологічна підтримка.</p></div>
+        <div class="perk" data-rv style="--d:300ms"><i>🚀</i><h3>Зростання</h3><p>Прозорий грейд-план і менторство від senior-команди.</p></div>
+      </div>
+      <span class="label mono">Відкриті вакансії</span>
+      <h2 class="split" style="font-size:1.8rem;margin-bottom:40px">Кого ми шукаємо зараз</h2>
+      <div id="vacList"></div>
+      <div class="car-grid" id="applyBlock">
+        <div>
+          <span class="label mono">Надіслати резюме</span>
+          <h2 class="split" style="font-size:1.8rem;margin-bottom:24px">Не знайшли свою роль?</h2>
+          <p style="color:var(--ink2);max-width:44ch">Напишіть нам — ми завжди відкриті до талановитих людей. Розглянемо резюме протягом 3 робочих днів.</p>
+          <div class="hours" style="margin-top:36px">
+            <span>HR-контакт:</span><b>hr@nova.agency</b>
+            <span>Telegram:</span><b>@nova_hr</b>
+            <span>Локація:</span><b>Київ / Remote</b>
+          </div>
+        </div>
+        <form class="form" id="careerForm">
+          <div class="f-row">
+            <div class="f-field"><label>Ім'я та прізвище *</label><input type="text" required placeholder="Олена Коваленко"></div>
+            <div class="f-field"><label>Email *</label><input type="email" required placeholder="you@email.com"></div>
+          </div>
+          <div class="f-field"><label>Позиція</label>
+            <select id="vacSelect">
+              <option>Senior Frontend Developer</option><option>UI/UX Designer</option><option>SEO Specialist</option><option>Project Manager</option><option>Інша позиція</option>
+            </select>
+          </div>
+          <div class="f-field"><label>Резюме / портфоліо</label>
+            <label class="file-lb">📎 <span>Обрати файл (PDF, до 10MB)</span><input type="file" id="cvFile"></label>
+          </div>
+          <div class="f-field"><label>Кілька слів про себе</label><textarea placeholder="Розкажіть про ваш досвід…"></textarea></div>
+          <div class="cap"><span class="box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0c0d08" stroke-width="3.5"><path d="M4 12l5 5L20 6"/></svg></span><small>Я не робот · reCAPTCHA</small></div>
+          <button class="btn prim" type="submit"><span class="mg">Надіслати резюме <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTACTS ================= -->
+<section class="page" id="page-contacts">
+  <div class="p-hero"><div class="hero-grid-bg"></div>
+    <div class="container">
+      <div class="crumbs mono"><a href="#/home">Home</a> <i>/</i> <span data-i18n="nav.con">Контакти</span></div>
+      <h1 class="split">Поговоримо про ваш проєкт</h1>
+      <p class="desc" data-rv>Відповідаємо протягом 2 годин у робочий час. Або одразу забронюйте зручний слот для дзвінка.</p>
+      <div class="ph-num">07</div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:10px">
+    <div class="container">
+      <div class="con-grid">
+        <div class="con-list" data-rv="left">
+          <div class="con-it"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-5.4-7-11a7 7 0 0 1 14 0c0 5.6-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></div><div><span>Адреса</span><b>Київ, вул. Хрещатик 10, офіс 42</b></div></div>
+          <div class="con-it"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5c0 8.3 6.7 15 15 15l2-4-4.5-2-2 2A11.5 11.5 0 0 1 8 9.5l2-2L8 3 4 5z"/></svg></div><div><span>Телефон</span><b>+380 (44) 123 45 67</b></div></div>
+          <div class="con-it"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div><span>Email</span><b>hello@nova.agency</b></div></div>
+          <div class="con-it"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
+            <div><span>Графік роботи</span>
+              <div class="hours"><span>Пн–Пт:</span><b>09:00 – 19:00</b><span>Сб:</span><b>11:00 – 16:00</b><span>Нд:</span><b>вихідний</b></div>
+            </div></div>
+          <div class="con-it" style="border-bottom:0"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M17 3l4 4-4 4M3 11V9a2 2 0 0 1 2-2h16M7 21l-4-4 4-4M21 13v2a2 2 0 0 1-2 2H3"/></svg></div>
+            <div><span>Соцмережі</span>
+              <div class="ft-soc" style="margin-top:6px">
+                <a href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+                <a href="#" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05A4.2 4.2 0 0 1 16.6 9c4 0 4.4 2.6 4.4 6V21h-4v-5.3c0-1.3 0-3-1.85-3S13 14.1 13 15.5V21H9z"/></svg></a>
+                <a href="#" aria-label="Behance"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h5.5a3 3 0 0 1 2 5.2A3.3 3.3 0 0 1 9 17.5H3V6zm2.3 4.6h2.6a1.3 1.3 0 1 0 0-2.6H5.3v2.6zm0 5h3a1.4 1.4 0 1 0 0-2.9h-3v2.9zM14 7.5h5.5V9H14zM21.9 14.7c0-2.8-1.6-5-4.4-5s-4.6 2.1-4.6 4.9 1.9 4.9 4.7 4.9a4.4 4.4 0 0 0 4.2-2.9h-2.2a2.2 2.2 0 0 1-2 1.2 2.5 2.5 0 0 1-2.6-2.4h7v-.7z"/></svg></a>
+                <a href="#" aria-label="Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 3L2 10.5l5.5 2L9 19l3.2-3.4L17 19l5-16z"/></svg></a>
+              </div>
+            </div></div>
+        </div>
+        <form class="form" id="contactForm" data-rv="right">
+          <div class="f-row">
+            <div class="f-field"><label>Ім'я *</label><input type="text" required placeholder="Ваше ім'я"></div>
+            <div class="f-field"><label>Email *</label><input type="email" required placeholder="you@email.com"></div>
+          </div>
+          <div class="f-field"><label>Тема</label>
+            <select><option>Новий проєкт</option><option>Партнерство</option><option>Підтримка</option><option>Інше</option></select>
+          </div>
+          <div class="f-field"><label>Повідомлення *</label><textarea required placeholder="Розкажіть коротко про задачу…"></textarea></div>
+          <div class="cap"><span class="box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0c0d08" stroke-width="3.5"><path d="M4 12l5 5L20 6"/></svg></span><small>Я не робот · захищено reCAPTCHA</small></div>
+          <button class="btn prim" type="submit"><span class="mg">Надіслати повідомлення <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        </form>
+      </div>
+      <div class="map-box" data-rv>
+        <svg viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid slice">
+          <rect width="1200" height="440" fill="var(--card)"/>
+          <path d="M0 330 C220 280 320 380 560 340 S940 250 1200 310 L1200 440 L0 440Z" fill="var(--acc-soft)"/>
+          <g stroke="var(--line)" stroke-width="14">
+            <path d="M120 0V440M340 0V300M560 0V440M800 0V380M1020 0V440"/>
+            <path d="M0 110H1200M0 230H560M660 230H1200"/>
+          </g>
+          <g stroke="var(--glass-line)" stroke-width="3">
+            <path d="M180 0V110M260 110V230M430 0V230M640 230V440M720 110V230M900 110V380M1100 230V440"/>
+          </g>
+          <rect x="360" y="130" width="60" height="80" rx="6" fill="var(--acc-soft)"/>
+          <rect x="820" y="130" width="70" height="80" rx="6" fill="var(--acc-soft)"/>
+          <g transform="translate(560,150)">
+            <circle class="pin-ring" r="34" fill="none" stroke="var(--acc)" stroke-width="2"/>
+            <circle r="15" fill="var(--acc)"/>
+            <path d="M0 15 L0 44" stroke="var(--acc)" stroke-width="3"/>
+            <text y="6" text-anchor="middle" font-size="14" fill="var(--acc-ink)" font-weight="bold">✦</text>
+          </g>
+        </svg>
+        <div class="map-pin-lb"><b>NOVA Digital — HQ</b><span>вул. Хрещатик 10 · 2 хв від метро Хрещатик</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="ft-word" aria-hidden="true">NOVA®</div>
+    <div class="ft-grid">
+      <div class="ft-about">
+        <a class="logo" href="#/home"><span class="logo-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span> NOVA<span style="color:var(--acc)">.</span></a>
+        <p>Цифрова агенція повного циклу. Створюємо продукти, які допомагають бізнесу зростати з 2016 року.</p>
+        <div class="ft-soc">
+          <a href="#" aria-label="Instagram"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7A4.2 4.2 0 0 1 16.6 9c4 0 4.4 2.6 4.4 6V21h-4v-5.3c0-1.3 0-3-1.85-3S13 14.1 13 15.5V21H9z"/></svg></a>
+          <a href="#" aria-label="Behance"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h5.5a3 3 0 0 1 2 5.2A3.3 3.3 0 0 1 9 17.5H3V6zm2.3 4.6h2.6a1.3 1.3 0 1 0 0-2.6H5.3v2.6zm0 5h3a1.4 1.4 0 1 0 0-2.9h-3v2.9zM14 7.5h5.5V9H14zM21.9 14.7c0-2.8-1.6-5-4.4-5s-4.6 2.1-4.6 4.9 1.9 4.9 4.7 4.9a4.4 4.4 0 0 0 4.2-2.9h-2.2a2.2 2.2 0 0 1-2 1.2 2.5 2.5 0 0 1-2.6-2.4h7v-.7z"/></svg></a>
+          <a href="#" aria-label="Telegram"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 3L2 10.5l5.5 2L9 19l3.2-3.4L17 19l5-16z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h4 data-i18n="f.menu">Навігація</h4>
+        <a href="#/home" data-i18n="nav.home">Головна</a>
+        <a href="#/about" data-i18n="nav.about">Про нас</a>
+        <a href="#/projects" data-i18n="nav.proj">Проєкти</a>
+        <a href="#/blog" data-i18n="nav.blog">Блог</a>
+        <a href="#/careers" data-i18n="nav.car">Кар'єра</a>
+      </div>
+      <div>
+        <h4 data-i18n="f.svc">Послуги</h4>
+        <a href="#/service/web-development">Web Development</a>
+        <a href="#/service/uiux-design">UI/UX Design</a>
+        <a href="#/service/branding">Branding</a>
+        <a href="#/service/mobile-apps">Mobile Apps</a>
+        <a href="#/service/seo">SEO</a>
+      </div>
+      <div>
+        <h4 data-i18n="f.sub.t">Підписка на новини</h4>
+        <p style="color:var(--ink2);font-size:.88rem;margin-bottom:18px" data-i18n="f.sub.d">Раз на місяць — найкраще з блогу та кейси. Без спаму.</p>
+        <form class="sub-form" id="subForm">
+          <input type="email" required placeholder="your@email.com">
+          <button class="btn prim sm" type="submit">→</button>
+        </form>
+        <div style="margin-top:26px">
+          <h4 data-i18n="f.con">Контакти</h4>
+          <a href="mailto:hello@nova.agency">hello@nova.agency</a>
+          <a href="tel:+380441234567">+380 (44) 123 45 67</a>
+        </div>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <span>© <span id="year"></span> NOVA Digital. <span data-i18n="f.rights">Всі права захищено.</span></span>
+      <div style="display:flex;gap:24px">
+        <a href="#" data-i18n="f.pol">Політика конфіденційності</a>
+        <a href="#" data-i18n="f.terms">Умови використання</a>
+        <a href="#/home" data-i18n="f.map">Карта сайту</a>
+      </div>
+    </div>
+  </div>
+</footer>
+</main>
+
+<div class="overlay" id="consultOv">
+  <div class="modal">
+    <button class="x" data-close>✕</button>
+    <div id="consultBody">
+      <span class="label mono">Online booking</span>
+      <h3 data-i18n="m.t">Безкоштовна консультація</h3>
+      <p class="sub" data-i18n="m.s">30 хвилин з нашим стратегом. Оберіть зручні дату та час — надішлемо підтвердження.</p>
+      <form class="form" id="consultForm">
+        <div class="f-row">
+          <div class="f-field"><label>Ім'я *</label><input type="text" required placeholder="Ім'я"></div>
+          <div class="f-field"><label>Телефон *</label><input type="tel" required placeholder="+380 __ ___ __ __"></div>
+        </div>
+        <div class="f-row">
+          <div class="f-field"><label>Дата</label><input type="date"></div>
+          <div class="f-field"><label>Час</label>
+            <select><option>10:00</option><option>11:00</option><option>12:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option><option>18:00</option></select>
+          </div>
+        </div>
+        <div class="f-field"><label>Про що поговоримо?</label><textarea style="min-height:80px" placeholder="Коротко про задачу…"></textarea></div>
+        <div class="cap"><span class="box"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0c0d08" stroke-width="3.5"><path d="M4 12l5 5L20 6"/></svg></span><small>Я не робот · reCAPTCHA</small></div>
+        <button class="btn prim" type="submit" style="justify-content:center"><span class="mg" data-i18n="m.b">Забронювати слот</span></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<button class="chat-btn" id="chatBtn" aria-label="Чат">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></svg>
+  <span class="badge">1</span>
+</button>
+<div class="chat-panel" id="chatPanel">
+  <div class="ch-head">
+    <div class="av">N</div>
+    <div><b>NOVA Support</b><span><span class="pulse" style="width:7px;height:7px;display:inline-block"></span> онлайн</span></div>
+  </div>
+  <div class="ch-body" id="chBody">
+    <div class="msg bot">Привіт! 👋 Я помічник NOVA. Запитайте про послуги, ціни або залиште контакти — передамо команді.</div>
+  </div>
+  <div class="ch-quick">
+    <button data-q="Які у вас послуги?">Послуги</button>
+    <button data-q="Скільки коштує сайт?">Ціни</button>
+    <button data-q="Як з вами зв'язатись?">Контакти</button>
+  </div>
+  <div class="ch-input">
+    <input type="text" id="chInput" placeholder="Ваше повідомлення…">
+    <button id="chSend" aria-label="Надіслати"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+  </div>
+</div>
+
+<button class="backtop" id="backtop" aria-label="Вгору"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+<div class="toasts" id="toasts"></div>
+
+<script>
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE = matchMedia('(pointer: fine)').matches;
+
+/* ---------- I18N ---------- */
+const I18N = {
+ ua:{
+  'ld.t':'Цифрова агенція · Київ','ld.w':'Готуємо враження…',
+  'nav.home':'Головна','nav.about':'Про нас','nav.svc':'Послуги','nav.proj':'Проєкти','nav.blog':'Блог','nav.car':'Кар\u02bcєра','nav.con':'Контакти',
+  'cta.start':'Почати проєкт',
+  'hero.tag':'Digital-агенція повного циклу',
+  'hero.title':'Ми створюємо <em class="accent">цифрові рішення</em>, які допомагають бізнесу <em class="accent">зростати</em> <span class="arr">↗</span>',
+  'hero.sub':'Стратегія, дизайн і розробка продуктів, що приносять вимірний результат. Від ідеї до запуску — за 6 тижнів.',
+  'hero.b1':'Наші послуги','hero.b2':'Замовити консультацію',
+  'hero.m1':'рік заснування','hero.m2':'проєктів','hero.m3':'рекомендують нас','hero.scroll':'Скрольте',
+  'hc1':'Конверсія клієнтів','hc2':'Зараз у роботі',
+  'st.y':'років на ринку','st.p':'реалізованих проєктів','st.t':'спеціалістів у команді','st.a':'міжнародних нагород',
+  'hs.l':'Що ми робимо','hs.more':'Всі послуги','ha.l':'Про компанію','ha.more':'Дізнатись більше',
+  'hc.l':'Обрані кейси','hc.more':'Всі проєкти','hb.l':'Блог','hb.more':'Читати все',
+  'cta.h':'Маєте ідею? Обговорімо.','cta.b':'Забронювати консультацію',
+  'f.menu':'Навігація','f.svc':'Послуги','f.con':'Контакти','f.sub.t':'Підписка на новини','f.sub.d':'Раз на місяць — найкраще з блогу та кейси. Без спаму.',
+  'f.rights':'Всі права захищено.','f.pol':'Політика конфіденційності','f.terms':'Умови використання','f.map':'Карта сайту',
+  'm.t':'Безкоштовна консультація','m.s':'30 хвилин з нашим стратегом. Оберіть зручні дату та час — надішлемо підтвердження.','m.b':'Забронювати слот'
+ },
+ en:{
+  'ld.t':'Digital Agency · Kyiv','ld.w':'Crafting experience…',
+  'nav.home':'Home','nav.about':'About','nav.svc':'Services','nav.proj':'Projects','nav.blog':'Blog','nav.car':'Careers','nav.con':'Contacts',
+  'cta.start':'Get Started',
+  'hero.tag':'Full-cycle digital agency',
+  'hero.title':'We build <em class="accent">digital solutions</em> that help businesses <em class="accent">grow</em> <span class="arr">↗</span>',
+  'hero.sub':'Strategy, design and engineering of products that deliver measurable results. From idea to launch in 6 weeks.',
+  'hero.b1':'Our Services','hero.b2':'Book a Consultation',
+  'hero.m1':'founded','hero.m2':'projects','hero.m3':'recommend us','hero.scroll':'Scroll',
+  'hc1':'Client conversion','hc2':'Currently live',
+  'st.y':'years on market','st.p':'projects delivered','st.t':'experts in team','st.a':'international awards',
+  'hs.l':'What we do','hs.more':'All services','ha.l':'About us','ha.more':'Learn more',
+  'hc.l':'Featured cases','hc.more':'All projects','hb.l':'Blog','hb.more':'Read all',
+  'cta.h':'Got an idea? Let\u02bcs talk.','cta.b':'Book a consultation',
+  'f.menu':'Navigation','f.svc':'Services','f.con':'Contacts','f.sub.t':'Newsletter','f.sub.d':'Monthly digest of our best posts and cases. No spam.',
+  'f.rights':'All rights reserved.','f.pol':'Privacy Policy','f.terms':'Terms of Use','f.map':'Sitemap',
+  'm.t':'Free consultation','m.s':'30 minutes with our strategist. Pick a date and time — we\u02bcll confirm shortly.','m.b':'Book a slot'
+ }};
+let LANG = localStorage.getItem('nova-lang')||'ua';
+function applyLang(){
+  const d = I18N[LANG];
+  $$('[data-i18n]').forEach(el=>{ const k=el.dataset.i18n; if(d[k]!=null){ el.innerHTML = d[k]; }});
+  const ht=$('#heroTitle'); ht.innerHTML=d['hero.title']; splitWords(ht); requestAnimationFrame(()=>ht.classList.add('in'));
+  $('#langUa').classList.toggle('on',LANG==='ua'); $('#langEn').classList.toggle('on',LANG==='en');
+  document.documentElement.lang = LANG==='ua'?'uk':'en';
+  localStorage.setItem('nova-lang',LANG);
+}
+$('#langUa').onclick=()=>{LANG='ua';applyLang()};
+$('#langEn').onclick=()=>{LANG='en';applyLang()};
+
+/* ---------- THEME ---------- */
+function setTheme(t){ document.documentElement.dataset.theme=t; localStorage.setItem('nova-theme',t);
+  $('#icoMoon').style.display=t==='dark'?'':'none'; $('#icoSun').style.display=t==='dark'?'none':''; }
+setTheme(localStorage.getItem('nova-theme')||'dark');
+$('#themeBtn').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+/* ---------- SPLIT TEXT ---------- */
+function splitWords(el){
+  const orig = el.dataset.orig || el.innerHTML; el.dataset.orig = orig; el.innerHTML = orig;
+  let i=0;
+  const walk=n=>{ if(n.nodeType===3){ const frag=document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(p=>{ if(/^\s+$/.test(p)) frag.appendChild(document.createTextNode(' '));
+        else if(p){ const s=document.createElement('span'); s.className='w'; s.style.setProperty('--d',(i++*42)+'ms'); s.textContent=p; frag.appendChild(s);} });
+      n.replaceWith(frag); }
+    else if(n.nodeType===1) [...n.childNodes].forEach(walk); };
+  [...el.childNodes].forEach(walk);
+}
+
+/* ---------- REVEAL ---------- */
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);
+  $$('.count',e.target.parentElement||document).forEach(runCount); }}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+function observe(scope=document){ $$('[data-rv]:not(.in),.split:not(.in)',scope).forEach(el=>{ RM?el.classList.add('in'):io.observe(el); }); }
+const counted=new WeakSet();
+function runCount(el){ if(counted.has(el))return; counted.add(el);
+  const t=+el.dataset.count, d=1500, st=performance.now();
+  if(RM){el.textContent=t;return}
+  const step=n=>{const p=Math.min(1,(n-st)/d); el.textContent=Math.round(t*(1-Math.pow(1-p,3))); if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);
+}
+
+/* ---------- SCROLL: NATIVE (обычная скорость на ПК и телефоне) ---------- */
+function setScroll(y){ window.scrollTo(0,y); onScroll(y); }
+function onScroll(y){
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $('#progress').style.width = (max>0 ? (y/max*100) : 0) + '%';
+  $('#header').classList.toggle('scrolled', y>30);
+  $('#backtop').classList.toggle('show', y>600);
+}
+
+/* ---------- CURSOR ---------- */
+const dot=$('#curDot'), ring=$('#curRing'); let mx=innerWidth/2,my=innerHeight/2,rx=mx,ry=my;
+if(FINE&&!RM){ document.documentElement.classList.add('cur-on');
+  addEventListener('pointermove',e=>{ mx=e.clientX;my=e.clientY;
+    dot.style.transform=`translate(${mx-3}px,${my-3}px)`;
+    const hero=$('#heroSec'); if(hero&&$('#page-home').classList.contains('on')){ const r=hero.getBoundingClientRect();
+      hero.style.setProperty('--gx',(e.clientX)+'px'); hero.style.setProperty('--gy',(e.clientY-r.top)+'px'); }
+  });
+  document.addEventListener('mouseover',e=>{ ring.classList.toggle('big', !!e.target.closest('a,button,input,textarea,select,.cap,[data-cursor]')); });
+}
+
+/* ---------- SPOTLIGHT + TILT + MAGNETIC + RIPPLE ---------- */
+document.addEventListener('pointermove',e=>{
+  const c=e.target.closest('.svc-card,.svc-mini'); if(c){ const r=c.getBoundingClientRect();
+    c.style.setProperty('--mx',(e.clientX-r.left)+'px'); c.style.setProperty('--my',(e.clientY-r.top)+'px'); }
+});
+function bindFx(scope=document){
+  if(FINE&&!RM){
+    $$('[data-tilt]',scope).forEach(el=>{ if(el._t)return; el._t=1;
+      el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();
+        el.style.transform=`perspective(800px) rotateX(${((e.clientY-r.top)/r.height-.5)*-7}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*7}deg) translateY(-4px)`;});
+      el.addEventListener('pointerleave',()=>el.style.transform=''); });
+    $$('.magnetic',scope).forEach(el=>{ if(el._m)return; el._m=1; const mg=el.querySelector('.mg'); if(!mg)return;
+      el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();
+        mg.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`;});
+      el.addEventListener('pointerleave',()=>mg.style.transform=''); });
+  }
+  $$('.btn:not([type="submit"])',scope).forEach(el=>{ if(el._r)return; el._r=1;
+    el.addEventListener('click',e=>{ const r=el.getBoundingClientRect(),s=Math.max(r.width,r.height);
+      const sp=document.createElement('span'); sp.className='ripple';
+      sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
+      el.appendChild(sp); setTimeout(()=>sp.remove(),650); }); });
+}
+
+/* ---------- DATA ---------- */
+const ICONS={
+ web:'<path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/>',
+ uiux:'<path d="M12 19l7-7-4-4-7 7v4h4zM15 8l1.5-1.5a2.1 2.1 0 0 1 3 3L18 11M5 21l2-2"/>',
+ seo:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M21 21l-5.2-5.2M8 12v-2M10.5 12V7.5M13 12v-3"/>',
+ branding:'<path d="M12 3l7 6-7 12L5 9l7-6zM5 9h14M12 3L8.5 9l3.5 12M12 3l3.5 6"/>',
+ mobile:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/>',
+ crm:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 13v8M13 17h8"/>',
+ auto:'<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/>',
+ marketing:'<path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1zM17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13"/>'
+};
+const SERVICES=[
+ {slug:'web-development',num:'01',title:'Web Development',short:'Швидкі, безпечні та масштабовані вебсайти і веб-застосунки під ключ.',desc:'Створюємо сайти, які працюють як бізнес-інструмент: від корпоративних лендінгів до складних SaaS-платформ. Чистий код, швидкість 90+ Lighthouse та архітектура, готова до зростання навантаження у десятки разів.',tags:['Next.js','React','Node.js','TypeScript'],
+  benefits:[['Швидкість 90+','Оптимізуємо кожен кілобайт — сайт завантажується миттєво.'],['SEO-ready','Семантика, метадані та структура, готові до індексації.'],['Безпека','SSL, захист від атак, резервне копіювання.'],['Масштабованість','Архітектура, що витримує пікові навантаження.']],
+  steps:[['Бриф та аналітика','Занурюємось у бізнес, вивчаємо конкурентів та аудиторію.'],['Прототип','Проєктуємо структуру та логіку майбутнього сайту.'],['Дизайн','Створюємо унікальний інтерфейс у фірмовому стилі.'],['Розробка','Верстаємо, програмуємо, інтегруємо CRM та аналітику.'],['Запуск','Тестування, деплой, навчання команди та підтримка.']],
+  pricing:[['Landing','від $1 500',['Одна сторінка','Адаптивний дизайн','Базове SEO','Запуск за 2 тижні']]],
+  faq:[['Скільки часу триває розробка сайту?','Лендінг — 2–3 тижні, корпоративний сайт — 4–6 тижнів, веб-застосунок — від 8 тижнів. Точний термін фіксуємо в договорі після брифу.'],['Чи передаєте ви права на код?','Так, після повної оплати всі права на код, дизайн та контент переходять вам. Передаємо доступи та документацію.'],['Чи є підтримка після запуску?','12 місяців гарантійної підтримки безкоштовно. Далі — гнучкі SLA-тарифи від $300/міс.']]},
+ {slug:'uiux-design',num:'02',title:'UI/UX Design',short:'Інтерфейси, які подобаються користувачам і конвертують у продажі.',desc:'Проєктуємо досвід на основі досліджень: CJM, UX-аудит, прототипи, дизайн-системи. Кожен екран перевіряємо на реальних користувачах до передачі в розробку.',tags:['Figma','Research','Design Systems'],
+  benefits:[['UX-дослідження','Інтерв\u02bcю, тестування гіпотез, аналіз поведінки.'],['Дизайн-система','Компоненти, що прискорюють розробку вдвічі.'],['Юзабіліті-тести','Перевіряємо рішення на реальних людях.'],['Handoff без болю','Специфікації, токени, анімації для розробників.']],
+  steps:[['Аудит','Аналізуємо поточний продукт та конкурентів.'],['Дослідження','Інтерв\u02bcю з користувачами та стейкхолдерами.'],['Прототип','Чорнові схеми всіх ключових сценаріїв.'],['UI-дизайн','Фінальні макети та дизайн-система.'],['Тестування','Валідація рішень і доопрацювання.']],
+  pricing:[['UX-аудит','від $800',['Аналіз 10+ екранів','Звіт з пріоритетами','Roadmap покращень']],
+             ['Дизайн продукту','від $3 000',['Повний цикл UI/UX','Дизайн-система','2 раунди правок']]],
+  faq:[['Чи працюєте ви з існуючим продуктом?','Так, починаємо з UX-аудиту: знаходимо точки втрати конверсії та пропонуємо план покращень з пріоритизацією.'],['У якому форматі передаєте макети?','Figma з організованими файлами, токенами та коментарями для розробки. Доступ назавжди.']]},
+ {slug:'seo',num:'03',title:'SEO Optimization',short:'Виводимо сайт у топ пошуку та перетворюємо трафік на клієнтів.',desc:'Комплексне SEO: технічний аудит, контент-стратегія, нарощування авторитету домену. Прозора звітність по позиціях і трафіку щомісяця.',tags:['Technical SEO','Content','Analytics'],
+  benefits:[['Технічний аудит','150+ параметрів: швидкість, індексація, структура.'],['Контент-стратегія','Семантичне ядро та план публікацій на рік.'],['Звітність','Щомісячні звіти з позиціями та трафіком.'],['Білі методи','Жодних ризиків санкцій з боку Google.']],
+  steps:[['Аудит','Повна діагностика сайту та конкурентів.'],['Стратегія','Семантика, пріоритети, KPI.'],['Технічна оптимізація','Швидкість, розмітка, індексація.'],['Контент','Створення та оптимізація сторінок.'],['Лінкбілдинг','Нарощування авторитету домену.']],
+  pricing:[['Старт','від $700/міс',['Технічний аудит','20 ключових запитів','Щомісячний звіт']]],
+  faq:[['Коли буде перший результат?','Перші зрушення за 2–3 місяці, стабільне зростання трафіку — на 4–6 місяць. SEO — марафон, а не спринт.'],['Чи гарандуєте топ-1?','Гарантуємо зростання трафіку та позицій. Абсолютні гарантії місця в Google не дає ніхто — і це чесна відповідь.']]},
+ {slug:'branding',num:'04',title:'Branding',short:'Створюємо бренди, які запам\u02bcятовуються з першого погляду.',desc:'Від неймінгу до повного брендбуку: стратегія, логотип, айдентика, tone of voice. Будуємо бренди, які виділяються на полиці та в стрічці.',tags:['Identity','Logo','Guidelines'],
+  benefits:[['Стратегія','Позиціювання та платформа бренду.'],['Унікальність','Перевіряємо знак на охороноздатність.'],['Брендбук','Повний гайдлайн використання айдентики.'],['Носії','Від візиток до мерчу та соцмереж.']],
+  steps:[['Бриф','Інтерв\u02bcю та аналіз ринку.'],['Платформа','Цінності, позиціювання, меседжі.'],['Концепції','3 напрямки візуальної айдентики.'],['Розвиток','Адаптація на всі носії.'],['Гайдлайн','Брендбук та передача прав.']],
+  pricing:[['Айдентика','від $2 500',['Логотип + палітра + шрифти','Базовий брендбук','Соцмережі-пакет']]],
+  faq:[['Скільки концепцій логотипу ми побачимо?','Три повноцінні концепції з демонстрацією на носіях. Обраний напрям доопрацьовуємо до ідеалу.'],['Чи реєструєте торгову марку?','Готуємо всі матеріали та передаємо партнерам-патентним повіреним для реєстрації.']]},
+ {slug:'mobile-apps',num:'05',title:'Mobile Apps',short:'iOS та Android застосунки, які отримують 4.9★ в сторах.',desc:'Нативна та кросплатформна розробка: від MVP до масштабування на мільйони користувачів. Flutter, React Native, Swift, Kotlin.',tags:['Flutter','iOS','Android'],
+  benefits:[['Кросплатформа','Один код — два стори, економія 40% бюджету.'],['App Store ready','Супровід публікації та проходження ревью.'],['Push та аналітика','Вбудовані інструменти утримання.'],['Offline-first','Робота без інтернету там, де це важливо.']],
+  steps:[['Discovery','Скоуп, архітектура, технічне завдання.'],['MVP','Ключові функції за 6–8 тижнів.'],['Бета-тест','TestFlight / Google Play Internal.'],['Реліз','Публікація та ASO-оптимізація.'],['Розвиток','Ітерації на основі аналітики.']],
+  pricing:[['MVP','від $8 000',['Ключові функції','iOS + Android','Публікація в сторах']]],
+  faq:[['Flutter чи нативна розробка?','Для 80% задач радимо Flutter — швидше і дешевше. Нативну обираємо для складної графіки або глибокої інтеграції з залізом.'],['Чи допомагаєте з ASO?','Так: оптимізуємо назву, опис, ключі та скріншоти для обох сторів.']]},
+ {slug:'crm-systems',num:'06',title:'CRM Systems',short:'Впроваджуємо та налаштовуємо CRM, які команда реально використовує.',desc:'Автоматизуємо відділи продажів: воронки, інтеграції з телефонією та поштою, дашборди для керівника. HubSpot, Pipedrive, Salesforce, кастомні рішення.',tags:['HubSpot','Salesforce','Custom'],
+  benefits:[['Воронки під процес','Налаштовуємо під ваш відділ продажів, не навпаки.'],['Інтеграції','Телефонія, пошта, сайт, месенджери.'],['Дашборди','Прогноз продажів у реальному часі.'],['Навчання','Тренінги для команди та інструкції.']],
+  steps:[['Аудит продажів','Карта поточного процесу.'],['Проєктування','Схема воронок та прав доступу.'],['Налаштування','Інтеграції та автоматизації.'],['Міграція','Перенесення бази без втрат.'],['Навчання','Запуск команди на нову систему.']],
+  pricing:[['Впровадження','від $1 200',['Аудит процесу','Налаштування CRM','Навчання команди']]],
+  faq:[['Скільки триває впровадження?','Стандартне впровадження — 2–4 тижні. Кастомна розробка CRM — від 8 тижнів.'],['Чи переносите дані зі старої системи?','Так, мігруємо контакти, угоди та історію з будь-якої CRM або Excel.']]},
+ {slug:'automation',num:'07',title:'Automation',short:'Забираємо рутину: автоматизуємо процеси від маркетингу до логістики.',desc:'З\u02bcєднуємо ваші сервіси в єдину систему: Make, Zapier, n8n, власні скрипти. Економимо командам від 20 годин на тиждень.',tags:['Make','n8n','API'],
+  benefits:[['20+ годин/тиждень','Стільки в середньому економить автоматизація.'],['Без помилок','Машини не втомлюються і не забувають.'],['Інтеграція всього','Понад 1000 сервісів через API.'],['Моніторинг','Сповіщення, якщо щось пішло не так.']],
+  steps:[['Карта процесів','Фіксуємо всі рутинні операції.'],['Пріоритизація','Рахуємо ROI кожної автоматизації.'],['Розробка','Будуємо сценарії та інтеграції.'],['Тестування','Прогін на реальних даних.'],['Підтримка','Моніторинг та доопрацювання.']],
+  pricing:[['Пакет процесів','від $900',['До 5 автоматизацій','Інтеграція сервісів','Документація']]],
+  faq:[['З чого почати автоматизацію?','З найчастішої рутинної операції: зазвичай це обробка заявок, виставлення рахунків або звіти. На аудитах знаходимо такі точки за 2 години.'],['Чи працюєте з українськими сервісами?','Так: Нова Пошта, Rozetka, Mono, Poster, KeyCRM та інші — через API або кастомні конектори.']]},
+ {slug:'digital-marketing',num:'08',title:'Digital Marketing',short:'Performance-маркетинг із прозорою економікою кожного каналу.',desc:'Налаштовуємо рекламу, що окуповується: Google Ads, Meta, TikTok, LinkedIn. Аналітика наскрізь — від кліку до угоди в CRM.',tags:['PPC','Meta Ads','Analytics'],
+  benefits:[['ROAS від 300%','Середній показник по наших клієнтах.'],['Наскрізна аналітика','Бачимо дохід, а не лише кліки.'],['A/B-тести','Креативи та лендінги тестуємо постійно.'],['Щотижневі звіти','Прозорість без запитань.']],
+  steps:[['Аналітика','Налаштування трекингу та подій.'],['Стратегія','Канали, бюджети, прогнози.'],['Креативи','Банери, відео, тексти оголошень.'],['Запуск','Кампанії та перші оптимізації.'],['Масштабування','Збільшуємо бюджети на робочих зв\u02bcязках.']],
+  pricing:[['Ведення','від $600/міс',['До 2 каналів','Креативи включено','Щотижневі звіти']]],
+  faq:[['Який мінімальний бюджет на рекламу?','Рекомендуємо від $1000/міс медіабюджету, щоб алгоритми отримали достатньо даних для навчання.'],['Чи працюєте з нашим підрядником з розробки?','Звичайно. Головне — доступ до аналітики та можливість швидко вносити зміни на лендінги.']]}
+];
+const CATNAMES={web:'Websites',branding:'Branding',mobile:'Mobile Apps',marketing:'Marketing'};
+const CASES=[
+ {slug:'aurora',cat:'web',title:'Aurora Bank',client:'Aurora Bank',year:'2024',services:['Web Development','UI/UX Design'],h:620,
+  tagline:'Цифровий банкінг нового покоління',
+  challenge:'Старий сайт банку вантажився 6 секунд і втрачав 70% відвідувачів ще до першого екрана. Конкуренти вже пропонували онлайн-онбординг за 5 хвилин, тоді як Aurora вимагала візит до відділення.',
+  solution:'Спроєктували повністю новий сайт з онлайн-заявкою на картку за 3 кроки, інтерактивним калькулятором кредитів та особистим кабінетом. Швидкість — головний KPI: статична генерація, edge-кешування, оптимізовані ассети.',
+  tech:['Next.js','TypeScript','Node.js','PostgreSQL','Figma','GSAP'],
+  stats:[[180,'%','заявок на картки'],[42,'%','зниження відмов'],[98,'','балів Lighthouse']],
+  gallery:['nova-aurora-ui','nova-aurora-mobile-view']},
+ {slug:'fitpulse',cat:'mobile',title:'FitPulse',client:'FitPulse Inc.',year:'2024',services:['Mobile Apps','UI/UX Design'],h:780,
+  tagline:'Фітнес-трекер з AI-тренером',
+  challenge:'Стартап прийшов з ідеєю, але без команди та розуміння, як зробити продукт, який утримає користувача довше за тиждень. Конкуренти — Strava та Nike Training — задавали високу планку.',
+  solution:'За 8 тижнів зібрали MVP: тренування з відео, план живлення та гейміфікацію зі стріками. AI-рекомендації підлаштовують навантаження за даними з носимих пристроїв. Темна тема за замовчуванням — так захотіли 78% бета-тестерів.',
+  tech:['Flutter','Firebase','TensorFlow Lite','HealthKit','Google Fit'],
+  stats:[[250,'K','завантажень'],[4.9,'★','рейтинг у сторах'],[68,'%','утримання D30']],
+  gallery:['nova-fitpulse-workout','nova-fitpulse-stats']},
+ {slug:'kolo',cat:'branding',title:'KOLO',client:'KOLO Eco Store',year:'2023',services:['Branding','Digital Marketing'],h:560,
+  tagline:'Айдентика мережі еко-магазинів',
+  challenge:'Мережа з 12 магазинів мала розрізнений візуал: кожна точка виглядала як окремий бізнес. Покупець не запам\u02bcятовував бренд і не повертався свідомо.',
+  solution:'Розробили платформу бренду «Коло природи»: логотип-коло з органічних ліній, теплу палітру крафтових відтінків, патерни з листя та повний гайдлайн — від вивісок до пакування. Ребрендинг пройшов в усіх 12 точках за один квартал.',
+  tech:['Illustrator','Figma','After Effects','Print Production'],
+  stats:[[3,'x','впізнаваність'],[41,'%','зростання LTV'],[12,'','точок ребрендингу']],
+  gallery:['nova-kolo-packaging','nova-kolo-store']},
+ {slug:'greenway',cat:'marketing',title:'GreenWay',client:'GreenWay Delivery',year:'2023',services:['Digital Marketing','SEO'],h:720,
+  tagline:'Performance-кампанія для доставки',
+  challenge:'Сервіс еко-доставки спалював $15K/міс на рекламу з ROAS 90%. Потрібно було або змінити підхід, або закривати напрямок.',
+  solution:'Перебудували аналітику з нуля: наскрізний трекинг від кліку до повторного замовлення. Відсіяли нецільові сегменти, зосередились на B2B та регулярних підписках. За 4 місяці вийшли на стабільний ROAS 340%.',
+  tech:['Google Ads','Meta Ads','GA4','Looker Studio','BigQuery'],
+  stats:[[340,'%','ROAS кампаній'],[2.4,'x','зростання замовлень'],[37,'%','зниження CPA']],
+  gallery:['nova-greenway-dash','nova-greenway-creative']},
+ {slug:'atlas-crm',cat:'web',title:'Atlas CRM',client:'Atlas Software',year:'2024',services:['Web Development','CRM Systems'],h:600,
+  tagline:'CRM для команди продажів на 200 людей',
+  challenge:'Компанія виросла з коробкової CRM: поля не збігалися з процесом, звіти збирали вручну в Excel по п\u02bcятницях, менеджери саботували заповнення.',
+  solution:'Кастомна CRM під реальний процес: гнучкі воронки, автозаповнення карток з дзвінків та пошти, прогноз продажів на квартал. Інтерфейс спроєктували так, що 90% дій робляться в один клік.',
+  tech:['React','NestJS','PostgreSQL','Redis','WebRTC','Docker'],
+  stats:[[31,'%','зростання продажів'],[7,'год','економії на день'],[94,'%','активність команди']],
+  gallery:['nova-atlas-pipeline','nova-atlas-analytics']},
+ {slug:'vivid',cat:'web',title:'VIVID Store',client:'VIVID Fashion',year:'2023',services:['Web Development','UI/UX Design'],h:760,
+  tagline:'E-commerce для бренду одягу',
+  challenge:'Магазин на шаблоні працював повільно, кошик відвалювався на мобільних, а середній чек падав. Власник хотів «як у Zara, але швидше».',
+  solution:'Headless-архітектура: фронтенд на Next.js, каталог на 3000 SKU з розумними фільтрами, one-page checkout з Apple Pay. Мобільна версія стала основною — 82% трафіку йде зі смартфонів.',
+  tech:['Next.js','Shopify Hydrogen','Stripe','Algolia','Sanity'],
+  stats:[[210,'%','зростання продажів'],[1.2,'с','завантаження'],[28,'%','середній чек ↑']],
+  gallery:['nova-vivid-catalog','nova-vivid-checkout']},
+ {slug:'hvylya',cat:'mobile',title:'Hvylya',client:'Hvylya Media',year:'2022',services:['Mobile Apps','Branding'],h:580,
+  tagline:'Подкаст-платформа українською',
+  challenge:'Медіа хотіло власний застосунок для подкастів, щоб не залежати від алгоритмів сторонніх платформ та будувати пряму комунікацію зі слухачами.',
+  solution:'Застосунок з офлайн-режимом, швидкістю відтворення, таймкодами та підтримкою авторів. Хвильова айдентика бренду живе прямо в інтерфейсі — обкладинки генерують унікальні візуальні хвилі.',
+  tech:['React Native','Node.js','AWS','FFmpeg','Stripe'],
+  stats:[[85,'K','слухачів'],[31,'хв','сесія в середньому'],[4.8,'★','App Store']],
+  gallery:['nova-hvylya-player','nova-hvylya-wave']},
+ {slug:'mriya',cat:'branding',title:'Mriya Air',client:'Mriya Airlines',year:'2022',services:['Branding'],h:700,
+  tagline:'Ребрендинг авіакомпанії',
+  challenge:'Перевізник з 20-річною історією виглядав застарілим на тлі лоукостерів. Потрібно було зберегти спадщину та стати сучасним одночасно.',
+  solution:'Новий логотип з динамічним крилом, система градієнтів «від сходу до заходу сонця», ліврея літаків та цифрові носії. Спадщину зберегли в архівних елементах бренду.',
+  tech:['Illustrator','Blender','After Effects','Motion Design'],
+  stats:[[2,'','нагороди Red Dot'],[67,'%','впізнаваність ↑'],[14,'','носіїв системи']],
+  gallery:['nova-mriya-plane','nova-mriya-identity']},
+ {slug:'solaris',cat:'marketing',title:'Solaris Energy',client:'Solaris',year:'2024',services:['Digital Marketing','Web Development'],h:640,
+  tagline:'Лідогенерація для сонячної енергетики',
+  challenge:'Компанія продавала сонячні станції через холодні дзвінки. Вартість ліда сягала $120, а конверсія в угоду — 2%.',
+  solution:'Лендінг з інтерактивним калькулятором окупності за адресою, прогрівальна email-серія з 7 листів та ретаргетинг. Калькулятор став головним магнітом: люди самі залишали контакти заради розрахунку.',
+  tech:['Next.js','HubSpot','Google Ads','Meta Ads','Zapier'],
+  stats:[[5,'x','більше лідів'],[18,'%','конверсія в угоду'],[46,'$','вартість ліда ↓']],
+  gallery:['nova-solaris-calc','nova-solaris-funnel']}
+];
+const TEAM=[
+ {name:'Олена Коваленко',role:'CEO & Strategy',exp:'12 років у digital',skills:['Стратегія','Акаунтинг','P&L'],seed:'nova-elena-ceo'},
+ {name:'Андрій Шевченко',role:'Creative Director',exp:'10 років у дизайні',skills:['Айдентика','Артдирекшн','Motion'],seed:'nova-andriy-cd'},
+ {name:'Марія Бондаренко',role:'Lead UI/UX Designer',exp:'7 років у UX',skills:['Research','Figma','Design Systems'],seed:'nova-maria-ux'},
+ {name:'Дмитро Мельник',role:'Tech Lead',exp:'11 років у розробці',skills:['Архітектура','Node.js','DevOps'],seed:'nova-dmytro-tech'},
+ {name:'Ірина Ткаченко',role:'Head of Marketing',exp:'8 років у performance',skills:['PPC','Аналітика','CRO'],seed:'nova-iryna-mk'},
+ {name:'Максим Руденко',role:'Mobile Lead',exp:'6 років у mobile',skills:['Flutter','Swift','Kotlin'],seed:'nova-maksym-mob'}
+];
+const TESTIMONIALS=[
+ {text:'NOVA перевершили всі очікування. За 4 місяці після запуску нового сайту ми отримали більше лідів, ніж за попередні два роки. Це не підрядник — це партнер.',name:'Олег Вернидуб',role:'CEO, Aurora Bank',seed:'nova-client-o',stars:5},
+ {text:'Команда занурилась у наш продукт глибше, ніж ми самі. MVP застосунку зібрали за 8 тижнів, і він одразу отримав 4.9 у сторі. Досі не вірю.',name:'Катерина Лисенко',role:'Founder, FitPulse',seed:'nova-client-k',stars:5,video:true},
+ {text:'Ребрендинг окупився за перший квартал. Покупець почав впізнавати нас на полиці, а LTV виріс на 41%. Рекомендую всім, хто будує бренд надовго.',name:'Павло Гончар',role:'CMO, KOLO',seed:'nova-client-p',stars:5},
+ {text:'Впровадили CRM за три тижні без зупинки відділу продажів. Менеджери, які саботували стару систему, тепер самі просять нові фічі. Магія.',name:'Наталія Дорошенко',role:'Head of Sales, Atlas',seed:'nova-client-n',stars:5},
+ {text:'ROAS з 90% до 340% за чотири місяці — цифри, які я показую борду. NOVA мислять економікою бізнесу, а не кліками.',name:'Ігор Савчук',role:'COO, GreenWay',seed:'nova-client-i',stars:5}
+];
+const POSTS=[
+ {slug:'web-trends-2025',cat:'Дизайн',title:'Тренди веб-дизайну 2025: що справді працює',excerpt:'Glassmorphism, bento-сітки, кінематографічні скроли та інші тренди — розбираємо, що варто брати в проєкт, а що залишити в dribbble.',date:'12 Лют 2025',read:'6 хв',seed:'nova-blog-trends',
+  body:['Щороку дизайн-спільнота генерує десятки «трендів», але до продакшну доживають одиниці. Ми проаналізували 120 сайтів-переможців Awwwards та власну статистику конверсій, щоб відокремити моду від інструментів зростання.','Bento-сітки працюють, бо збігаються з патерном сканування F-типу та дозволяють упаковати різну за типом інформацію без хаосу. Glassmorphism доречний там, де є багатий фоновий шар — поверх порожнього білого він виглядає як наліпка.','Кінематографічний скрол-сторітелінг підвищує глибину перегляду на 40–60%, але лише коли кожен «акт» несе нову інформацію. Скроль заради скролу підвищує лише відсоток відмов.','Головний висновок: тренд — це інструмент, а не мета. Беріть його, якщо він вирішує задачу вашого користувача, і сміливо ігноруйте, якщо ні.'],
+  quote:'Тренд — це інструмент, а не мета. Найкращий дизайн 2025 року — той, який користувач не помічає.'},
+ {slug:'gsap-perception',cat:'Розробка',title:'Як анімації змінюють сприйняття бренду',excerpt:'Дослідження на 2000 користувачів: сайт з преміальними мікроанімаціями здається на 34% «дорожчим» навіть при ідентичному контенті.',date:'28 Січ 2025',read:'8 хв',seed:'nova-blog-gsap',
+  body:['Ми провели експеримент: одна й та сама сторінка з ідентичним текстом та фото, але в трьох варіантах анімацій — без анімацій, базові fade-ефекти та преміальна хореографія на GSAP. 2000 респондентів оцінювали «дорожнечу» бренду за 10-бальною шкалою.','Результат: варіант з преміальними анімаціями отримав 8.2 бала проти 6.1 у базового та 4.8 у статичного. Різниця в 34% — без жодної зміни контенту чи цін.','Ключові принципи, які ми перевірили: анімація має пояснювати ієрархію (що з\u02bcявилось першим — те важливіше), тривалість 300–600 мс — зона комфорту, easing має бути асиметричним (ease-out на вхід, різкіший вихід).','І головне — анімації мають поважати користувача: prefers-reduced-motion, продуктивність на слабких пристроях, можливість вимкнути. Преміальність без поваги — це просто шум.'],
+  quote:'Анімація — це не прикраса. Це інтонація, з якою бренд говорить з користувачем.'},
+ {slug:'seo-2025',cat:'Маркетинг',title:'SEO у 2025: що працює після AI-оновлень Google',excerpt:'Пошукова видача змінилась назавжди. Розповідаємо, як адаптувати контент-стратегію та які формати дають органічний трафік зараз.',date:'15 Січ 2025',read:'7 хв',seed:'nova-blog-seo'},
+ {slug:'branding-memory',cat:'Дизайн',title:'Брендинг, який запам\u02bcятовується: 5 принципів',excerpt:'Чому одні логотипи живуть десятиліттями, а інші зникають після ребрендингу? Розбираємо на прикладах наших кейсів.',date:'20 Гру 2024',read:'5 хв',seed:'nova-blog-brand'},
+ {slug:'speed-sells',cat:'Розробка',title:'Чому швидкість сайту продає: дані 40 проєктів',excerpt:'Кожна секунда завантаження коштує вам 7% конверсії. Показуємо реальні цифри з наших кейсів і чек-лист оптимізації.',date:'5 Гру 2024',read:'9 хв',seed:'nova-blog-speed',
+  body:['За три роки ми оптимізували понад 40 комерційних сайтів і завжди фіксували одну закономірність: швидкість корелює з виручкою сильніше, ніж будь-який редизайн.','Середні дані: зменшення LCP з 4.2с до 1.8с давало в середньому +23% конверсії на мобільних. У e-commerce кейсі VIVID прискорення чекаута з 6 до 2 кроків додало ще 11% до завершення покупок.','Наш чек-лист: статична генерація або edge-рендеринг, WebP/AVIF для зображень, preconnect для критичних доменів, відкладене завантаження всього, що нижче першого екрана, та бюджет перформансу в CI/CD — збірка просто не проходить, якщо сторінка важча за 500KB.'],
+  quote:'Швидкість — найдешевший спосіб підняти конверсію. Він вже оплачений вашим сервером.'},
+ {slug:'crm-small-biz',cat:'Бізнес',title:'CRM для малого бізнесу: з чого почати',excerpt:'Не купуйте Salesforce, якщо у вас 3 менеджери. Розбираємо, яка CRM потрібна на кожному етапі зростання.',date:'18 Лис 2024',read:'6 хв',seed:'nova-blog-crm'}
+];
+const VACANCIES=[
+ {t:'Senior Frontend Developer',type:'Full-time',loc:'Київ / Remote',sal:'$4 500–6 000',req:['4+ років з React/Next.js','TypeScript та розуміння архітектурних патернів','Досвід оптимізації перформансу (Core Web Vitals)','Англійська від B2'],desc:'Розроблятимете інтерфейси для клієнтських продуктів та нашу внутрішню дизайн-систему. Код-рев\u02bcю, менторство мідлів, участь в архітектурних рішеннях.'},
+ {t:'UI/UX Designer',type:'Full-time',loc:'Remote',sal:'$2 500–3 800',req:['Портфоліо з 3+ продуктовими кейсами','Впевнене володіння Figma (auto layout, variables)','Досвід проведення UX-досліджень','Розуміння розробки — великий плюс'],desc:'Проєктуватимете інтерфейси для веб- та мобільних продуктів від досліджень до handoff. Працюємо в парах з розробниками з першого дня.'},
+ {t:'SEO Specialist',type:'Full-time / Part-time',loc:'Remote',sal:'$1 500–2 500',req:['2+ років у SEO','Технічний аудит від 100 параметрів','Досвід з Ahrefs / Semrush','Кейси з вимірюваним зростанням трафіку'],desc:'Вестимете 3–5 клієнтських проєктів: аудити, стратегії, контент-плани, координація з копірайтерами та розробкою.'},
+ {t:'Project Manager',type:'Full-time',loc:'Київ',sal:'$2 000–3 200',req:['2+ років у digital-агенції','Досвід управління командою 4–8 людей','Розуміння циклу розробки ПЗ','Вміння говорити з клієнтом мовою цінностей'],desc:'Повний цикл ведення проєктів: від пресейлу до релізу та підтримки. Стейкхолдер-менеджмент, скоуп, бюджет, ризики.'}
+];
+
+/* ---------- RENDER: HOME ---------- */
+function renderHome(){
+  $('#svcRowHome').innerHTML = SERVICES.slice(0,8).map((s,i)=>`
+    <a class="svc-mini" href="#/service/${s.slug}" data-rv style="--d:${i*70}ms">
+      <div><span class="num">${s.num}</span><h3>${s.title}</h3><svg viewBox="0 0 24 24">${ICONS[s.slug]||ICONS.web}</svg></div>
+      <span class="mono" style="margin-top:auto">Детальніше →</span>
+    </a>`).join('');
+  $('#blogRowHome').innerHTML = POSTS.slice(0,3).map((p,i)=>postCard(p,i)).join('');
+}
+function postCard(p,i=0){
+  return `<a class="post-card" href="#/post/${p.slug}" data-rv style="--d:${i*90}ms">
+    <div class="im"><img src="https://picsum.photos/seed/${p.seed}/700/460" alt="${p.title}"></div>
+    <div class="bd"><div class="pc-meta"><b>${p.cat}</b><span>${p.date}</span><span>· ${p.read}</span></div>
+    <h3>${p.title}</h3><p>${p.excerpt}</p></div></a>`;
+}
+
+/* ---------- RENDER: SERVICES ---------- */
+function renderServices(){
+  $('#svcGrid').innerHTML = SERVICES.map((s,i)=>`
+    <a class="svc-card" href="#/service/${s.slug}" data-rv style="--d:${(i%2)*120}ms" data-tilt>
+      <div class="svc-top"><svg viewBox="0 0 24 24">${ICONS[s.slug]||ICONS.web}</svg><span class="num">/${s.num}</span></div>
+      <h3>${s.title}</h3><p>${s.short}</p>
+      <div class="svc-tags">${s.tags.map(t=>`<span>${t}</span>`).join('')}</div>
+      <span class="svc-arrow"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+    </a>`).join('');
+}
+function renderService(slug){
+  const s=SERVICES.find(x=>x.slug===slug); if(!s)return false;
+  $('#sdCrumb').textContent=s.title; $('#sdTitle').dataset.orig=s.title; $('#sdTitle').innerHTML=s.title;
+  $('#sdDesc').textContent=s.desc; $('#sdNum').textContent=s.num;
+  $('#sdRoot').innerHTML=`
+    <div class="sd-visual" data-rv><svg viewBox="0 0 24 24">${ICONS[s.slug]||ICONS.web}</svg><span class="bg-num">${s.num}</span></div>
+    <div class="sd-grid">
+      <div class="sd-body">
+        <h2 data-rv>Що входить у послугу</h2>
+        <p data-rv>${s.desc}</p>
+        <h2 style="margin-top:56px" data-rv>Переваги роботи з нами</h2>
+        <div class="benefits">${s.benefits.map((b,i)=>`
+          <div class="benefit" data-rv style="--d:${i*90}ms"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><div><h4>${b[0]}</h4><p>${b[1]}</p></div></div>`).join('')}
+        </div>
+        <h2 style="margin-top:56px" data-rv>Етапи роботи</h2>
+        <div class="steps">${s.steps.map((st,i)=>`<div class="step" data-rv style="--d:${i*80}ms"><div><h4>${st[0]}</h4><p>${st[1]}</p></div></div>`).join('')}</div>
+        <div class="faq">
+          <h2 style="margin-bottom:20px" data-rv>Часті запитання</h2>
+          ${s.faq.map(f=>`<div class="faq-it" data-rv><button class="faq-q">${f[0]}<i>+</i></button><div class="faq-a"><p>${f[1]}</p></div></div>`).join('')}
+        </div>
+      </div>
+      <aside class="sd-side">
+        ${s.pricing.map((p,i)=>`<div class="price-card ${i===s.pricing.length-1&&s.pricing.length>1?'hl':''}" data-rv style="--d:${i*100}ms">
+          <span class="pc-n">${p[0]}</span><div class="pr">${p[1]}</div>
+          <ul>${p[2].map(f=>`<li>${f}</li>`).join('')}</ul>
+          <button class="btn ghost sm" data-open="consult" style="width:100%;justify-content:center">Обговорити →</button>
+        </div>`).join('')}
+        <div class="price-card hl" data-rv>
+          <span class="pc-n">Гарантія</span>
+          <div class="pr" style="font-size:1.1rem;line-height:1.5">12 місяців підтримки<br>після запуску — безкоштовно</div>
+          <button class="btn prim" data-open="consult" style="width:100%;justify-content:center"><span class="mg">Замовити консультацію</span></button>
+        </div>
+      </aside>
+    </div>`;
+  bindFx($('#sdRoot')); return true;
+}
+
+/* ---------- RENDER: PROJECTS ---------- */
+function renderProjects(){
+  $('#masonry').innerHTML = CASES.map((c,i)=>`
+    <a class="m-item" data-cat="${c.cat}" href="#/case/${c.slug}" data-rv style="--d:${(i%3)*90}ms">
+      <img src="https://picsum.photos/seed/nova-case-${c.slug}/700/${c.h}" alt="${c.title}">
+      <span class="m-plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span>
+      <div class="m-info"><span class="tag">${CATNAMES[c.cat]} · ${c.year}</span><h3>${c.title} — ${c.tagline}</h3></div>
+    </a>`).join('');
+  const cnt=f=>CASES.filter(c=>c.cat===f).length;
+  $('#cAll').textContent='('+CASES.length+')'; $('#cWeb').textContent='('+cnt('web')+')';
+  $('#cBr').textContent='('+cnt('branding')+')'; $('#cMob').textContent='('+cnt('mobile')+')'; $('#cMk').textContent='('+cnt('marketing')+')';
+  $$('#projFilters .f-btn').forEach(b=>b.onclick=()=>{
+    $$('#projFilters .f-btn').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    const f=b.dataset.f;
+    $$('#masonry .m-item').forEach(it=>it.classList.toggle('hide', f!=='all'&&it.dataset.cat!==f));
+  });
+}
+function renderCase(slug){
+  const c=CASES.find(x=>x.slug===slug); if(!c)return false;
+  $('#csCrumb').textContent=c.title; $('#csTitle').dataset.orig=c.title; $('#csTitle').innerHTML=c.title;
+  const next=CASES[(CASES.indexOf(c)+1)%CASES.length];
+  $('#csRoot').innerHTML=`
+    <div class="cs-cover" data-rv>
+      <img src="https://picsum.photos/seed/nova-case-${c.slug}/1600/900" alt="${c.title}">
+      <button class="play" data-demo-video><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+    <div class="cs-meta" data-rv>
+      <div><span>Клієнт</span><b>${c.client}</b></div>
+      <div><span>Рік</span><b>${c.year}</b></div>
+      <div><span>Послуги</span><b>${c.services.join(', ')}</b></div>
+      <div><span>Категорія</span><b>${CATNAMES[c.cat]}</b></div>
+    </div>
+    <div class="cs-cols">
+      <div data-rv="left"><h2><i>/01</i>Завдання</h2><p>${c.challenge}</p></div>
+      <div data-rv="right"><h2><i>/02</i>Рішення</h2><p>${c.solution}</p></div>
+    </div>
+    <h2 style="margin-bottom:24px" data-rv>Технології</h2>
+    <div class="tech-row" data-rv>${c.tech.map(t=>`<span>${t}</span>`).join('')}</div>
+    <div class="cs-gal">
+      <img src="https://picsum.photos/seed/${c.gallery[0]}/900/620" alt="" data-rv="left">
+      <img src="https://picsum.photos/seed/${c.gallery[1]}/900/620" alt="" data-rv="right">
+    </div>
+    <h2 style="margin-bottom:30px" data-rv>Результати</h2>
+    <div class="cs-stats">
+      ${c.stats.map((st,i)=>`<div class="cs-stat" data-rv style="--d:${i*120}ms"><b>${st[2]==='★'?st[0]+'★':(st[1]==='%'?'+':'')+st[0]+st[1]}</b><span>${st[2]==='★'?'':st[2]||''}</span></div>`).join('')}
+    </div>
+    <a class="next-case" href="#/case/${next.slug}" data-rv>
+      <div><span class="mono">Наступний кейс</span><h3>${next.title} — ${next.tagline}</h3></div>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>`;
+  bindFx($('#csRoot')); return true;
+}
+
+/* ---------- RENDER: TEAM ---------- */
+function renderTeam(){
+  const sec=document.createElement('div');
+  sec.className='sec'; sec.style.paddingTop='40px';
+  sec.innerHTML=`<div class="container">
+    <span class="label mono">04 / Команда</span>
+    <div class="sec-head" style="margin-bottom:44px"><h2 class="split" style="font-size:1.8rem">Люди, що роблять NOVA</h2></div>
+    <div class="team-g">${TEAM.map((m,i)=>`
+      <div class="tm" data-rv style="--d:${(i%3)*100}ms">
+        <img src="https://picsum.photos/seed/${m.seed}/600/800" alt="${m.name}">
+        <div class="tm-base"><span>${m.role}</span><h3>${m.name}</h3></div>
+        <div class="tm-more">
+          <div class="exp">Досвід: <b>${m.exp}</b></div>
+          <div class="tm-sk">${m.skills.map(s=>`<span>${s}</span>`).join('')}</div>
+          <div class="tm-soc"><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="Behance">be</a><a href="#" aria-label="Telegram">tg</a></div>
+        </div>
+      </div>`).join('')}
+    </div></div>`;
+  $('#page-about').appendChild(sec);
+}
+
+/* ---------- RENDER: TESTIMONIALS ---------- */
+function renderTestimonialsSection(){
+  const sec=document.createElement('div');
+  sec.className='sec';
+  sec.innerHTML=`<div class="container">
+    <div class="sec-head"><div><span class="label mono">✦ Відгуки</span><h2 class="split">Що кажуть клієнти</h2></div></div>
+    <div class="tst-wrap" data-rv>
+      <div style="overflow:hidden;border-radius:var(--r-l)"><div class="tst-track" id="tstTrack">
+        ${TESTIMONIALS.map(t=>`
+        <div class="tst-slide"><div class="tst ${t.video?'video-tst':''}" ${t.video?'data-demo-video':''}>
+          ${t.video?`<div class="vplay"><img src="https://picsum.photos/seed/${t.seed}/220/220" alt=""></div>`:`<img class="av" src="https://picsum.photos/seed/${t.seed}/220/220" alt="">`}
+          <div><div class="stars">${'★'.repeat(t.stars)}</div>
+          <blockquote>«${t.text}»</blockquote>
+          <div class="who"><div><b>${t.name}</b><span>${t.role}</span></div></div></div>
+        </div></div>`).join('')}
+      </div></div>
+      <div class="tst-nav">
+        <div class="tst-dots" id="tstDots">${TESTIMONIALS.map((_,i)=>`<i data-t="${i}" class="${i===0?'on':''}"></i>`).join('')}</div>
+        <div class="tst-arr">
+          <button id="tstPrev" aria-label="Попередній"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></button>
+          <button id="tstNext" aria-label="Наступний"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div></div>`;
+  $('#page-home .quote-strip').closest('.sec').after(sec);
+}
+let tIdx=0,tTimer;
+function initSlider(){
+  const track=$('#tstTrack'); if(!track||!$('#page-home').classList.contains('on'))return;
+  const go=n=>{ tIdx=(n+TESTIMONIALS.length)%TESTIMONIALS.length;
+    track.style.transform=`translateX(${-tIdx*100}%)`;
+    $$('#tstDots i').forEach((d,i)=>{d.classList.toggle('on',i===tIdx);});
+  };
+  const auto=()=>{ clearInterval(tTimer); if(!RM) tTimer=setInterval(()=>go(tIdx+1),6000); };
+  $('#tstNext').onclick=()=>{go(tIdx+1);auto()};
+  $('#tstPrev').onclick=()=>{go(tIdx-1);auto()};
+  $$('#tstDots i').forEach(d=>d.onclick=()=>{go(+d.dataset.t);auto()});
+  track.parentElement.addEventListener('pointerenter',()=>clearInterval(tTimer));
+  track.parentElement.addEventListener('pointerleave',auto);
+  auto();
+}
+
+/* ---------- RENDER: BLOG ---------- */
+const BCATS=['Всі','Дизайн','Розробка','Маркетинг','Бізнес'];
+function renderBlog(){
+  $('#blogFilters').innerHTML=BCATS.map((c,i)=>`<button class="f-btn ${i===0?'on':''}" data-bf="${c}">${c}</button>`).join('');
+  paintBlog();
+  $$('#blogFilters .f-btn').forEach(b=>b.onclick=()=>{
+    $$('#blogFilters .f-btn').forEach(x=>x.classList.remove('on')); b.classList.add('on'); paintBlog();});
+  $('#blogSearch').oninput=paintBlog;
+}
+function paintBlog(){
+  const cat=$$('#blogFilters .f-btn.on')[0]?.dataset.bf||'Всі';
+  const q=($('#blogSearch').value||'').toLowerCase().trim();
+  const list=POSTS.filter(p=>(cat==='Всі'||p.cat===cat)&&(!q||(p.title+p.excerpt).toLowerCase().includes(q)));
+  $('#blogGrid').innerHTML=list.length?list.map((p,i)=>postCard(p,i)).join(''):
+    `<div class="no-res">Нічого не знайдено 😔 Спробуйте інший запит.</div>`;
+  observe($('#blogGrid')); bindFx($('#blogGrid'));
+}
+function renderPost(slug){
+  const p=POSTS.find(x=>x.slug===slug); if(!p)return false;
+  $('#poCrumb').textContent=p.cat; $('#poTitle').dataset.orig=p.title; $('#poTitle').innerHTML=p.title;
+  $('#poMeta').innerHTML=`<b>${p.cat}</b><span>${p.date}</span><span>· ${p.read} читання</span>`;
+  const body = p.body ? p.body.map(t=>`<p>${t}</p>`).join('') :
+    `<p>${p.excerpt}</p><p>У цій статті ми ділимось практичним досвідом, зібраним на десятках реальних проєктів: без теорії заради теорії, лише підходи, які дали вимірний результат нашим клієнтам.</p><p>Якщо хочете обговорити, як ці принципи застосувати до вашого бізнесу — забронюйте безкоштовну консультацію. Перші 30 хвилин завжди безкоштовні.</p>`;
+  $('#poRoot').innerHTML=`
+    <div class="art-cover" data-rv><img src="https://picsum.photos/seed/${p.seed}/1500/800" alt=""></div>
+    <div class="art-body">
+      ${body}
+      ${p.quote?`<div class="art-quote" data-rv>${p.quote}</div>`:''}
+      <div class="art-tags" data-rv>${[p.cat,'NOVA','Digital','2025'].map(t=>`<span>#${t}</span>`).join('')}</div>
+      <div class="author" data-rv>
+        <img src="https://picsum.photos/seed/nova-author/148/148" alt="">
+        <div><b>Олена Коваленко</b><span>CEO & Strategy, NOVA Digital · пише про бізнес і продукти</span></div>
+      </div>
+      <div class="cta-band" style="padding:56px 44px" data-rv>
+        <h2 style="font-size:1.6rem">Сподобалась стаття?</h2>
+        <button class="btn" data-open="consult"><span class="mg">Обговорити ваш проєкт →</span></button>
+      </div>
+    </div>`;
+  bindFx($('#poRoot')); return true;
+}
+
+/* ---------- RENDER: VACANCIES ---------- */
+function renderVacancies(){
+  $('#vacList').innerHTML=VACANCIES.map((v,i)=>`
+    <div class="vac" data-rv style="--d:${i*80}ms">
+      <button class="vac-q">
+        <div><h3>${v.t}</h3><div class="vac-meta"><span>${v.type}</span><span>${v.loc}</span></div></div>
+        <span class="vac-sal">${v.sal}</span>
+      </button>
+      <div class="vac-a"><div class="vac-a-in">
+        <p>${v.desc}</p><ul>${v.req.map(r=>`<li>${r}</li>`).join('')}</ul>
+        <button class="btn prim sm" data-apply="${v.t}"><span class="mg">Податися →</span></button>
+      </div></div>
+    </div>`).join('');
+  $$('#vacList .vac-q').forEach(q=>q.onclick=()=>{
+    const it=q.parentElement,a=$('.vac-a',it),open=it.classList.contains('open');
+    $$('#vacList .vac').forEach(x=>{x.classList.remove('open');$('.vac-a',x).style.maxHeight=0});
+    if(!open){it.classList.add('open');a.style.maxHeight=a.scrollHeight+'px';}
+  });
+  $$('[data-apply]').forEach(b=>b.onclick=()=>{
+    $('#vacSelect').value=b.dataset.apply;
+    $('#applyBlock').scrollIntoView({behavior:'smooth'});
+  });
+}
+
+/* ---------- FAQ ---------- */
+document.addEventListener('click',e=>{
+  const q=e.target.closest('.faq-q'); if(!q)return;
+  const it=q.parentElement,a=$('.faq-a',it),open=it.classList.contains('open');
+  $$('.faq-it',it.parentElement).forEach(x=>{x.classList.remove('open');$('.faq-a',x).style.maxHeight=0});
+  if(!open){it.classList.add('open');a.style.maxHeight=a.scrollHeight+'px';}
+});
+
+/* ---------- ROUTER ---------- */
+const pages={home:'#page-home',about:'#page-about',services:'#page-services',service:'#page-service',
+  projects:'#page-projects',case:'#page-case',blog:'#page-blog',post:'#page-post',careers:'#page-careers',contacts:'#page-contacts'};
+let curRoute='',firstLoad=true;
+function parseHash(){ const h=location.hash.replace(/^#\/?/,'')||'home'; const p=h.split('/'); return {name:p[0]||'home',arg:p[1]}; }
+function route(instant){
+  const {name,arg}=parseHash(); let key=name,ok=true;
+  if(name==='service') ok=renderService(arg);
+  if(name==='case') ok=renderCase(arg);
+  if(name==='post') ok=renderPost(arg);
+  if(!ok){ location.hash='#/home'; return; }
+  const doSwap=()=>{
+    $$('.page').forEach(p=>p.classList.remove('on'));
+    const pg=$(pages[key]); pg.classList.add('on');
+    setScroll(0);
+    $$('#mainNav a').forEach(a=>a.classList.toggle('on',a.dataset.nav===(key==='service'?'services':key==='case'?'projects':key==='post'?'blog':key)));
+    document.title = {home:'NOVA Digital — Ми створюємо цифрові рішення',about:'Про компанію — NOVA',services:'Послуги — NOVA',
+      service:(SERVICES.find(s=>s.slug===arg)?.title||'Послуга')+' — NOVA',projects:'Портфоліо — NOVA',
+      case:(CASES.find(c=>c.slug===arg)?.title||'Кейс')+' — NOVA',blog:'Блог — NOVA',
+      post:(POSTS.find(p=>p.slug===arg)?.title||'Стаття')+' — NOVA',careers:'Кар\u02bcєра — NOVA',contacts:'Контакти — NOVA'}[key]||'NOVA';
+    requestAnimationFrame(()=>{ splitBanners(pg); observe(pg); bindFx(pg); });
+    if(key==='home') initSlider();
+    curRoute=name+'/'+(arg||'');
+  };
+  if(instant||RM||firstLoad){ doSwap(); firstLoad=false; return; }
+  const pt=$('#pt'); pt.className='pt in';
+  setTimeout(doSwap,430);
+  setTimeout(()=>pt.className='pt out',480);
+  setTimeout(()=>pt.className='pt',1000);
+}
+function splitBanners(pg){
+  $$('.split:not(.in)',pg).forEach(el=>{ splitWords(el); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in'))); });
+}
+addEventListener('hashchange',()=>{ const {name,arg}=parseHash(); if(name+'/'+(arg||'')!==curRoute) route(); });
+document.addEventListener('click',e=>{ const a=e.target.closest('a[href^="#/"]'); if(a) document.body.classList.remove('menu-open'); });
+
+/* ---------- MENU ---------- */
+$('#burger').onclick=()=>document.body.classList.toggle('menu-open');
+
+/* ---------- MODAL ---------- */
+const ov=$('#consultOv');
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-open="consult"]')){ ov.classList.add('open'); document.body.style.overflow='hidden'; document.body.classList.remove('menu-open'); }
+  if(e.target.closest('[data-close]')||e.target===ov){ ov.classList.remove('open'); document.body.style.overflow=''; }
+  if(e.target.closest('[data-demo-video]')){ toast('▶ Демо: відео-презентація кейсу (у продакшні — плеєр)'); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ ov.classList.remove('open'); document.body.style.overflow=''; }});
+
+/* ---------- FORMS / CAPTCHA ---------- */
+document.addEventListener('click',e=>{
+  const cap=e.target.closest('.cap'); if(cap) cap.classList.toggle('on');
+});
+$('#cvFile')?.addEventListener('change',e=>{ if(e.target.files[0]) e.target.closest('.file-lb').querySelector('span').textContent='✓ '+e.target.files[0].name; });
+function fakeSubmit(form,msg){
+  form.addEventListener('submit',e=>{ e.preventDefault();
+    const cap=$('.cap',form);
+    if(cap&&!cap.classList.contains('on')){ cap.classList.add('shake'); setTimeout(()=>cap.classList.remove('shake'),450); toast('Підтвердіть, що ви не робот 🤖','err'); return; }
+    const btn=$('button[type=submit]',form); btn.innerHTML='<span class="mg">Надсилаємо…</span>'; btn.disabled=true;
+    setTimeout(()=>{ form.innerHTML=`<div class="form-ok"><div class="ok-i"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><h3>Дякуємо! 🎉</h3><p>${msg}</p></div>`; },900);
+  });
+}
+fakeSubmit($('#contactForm'),'Повідомлення надіслано. Відповімо протягом 2 годин у робочий час.');
+fakeSubmit($('#careerForm'),'Резюме отримано! HR зв\u02bcяжеться з вами протягом 3 робочих днів.');
+fakeSubmit($('#consultForm'),'Слот заброньовано. Підтвердження прийде на телефон за 15 хвилин.');
+$('#subForm').addEventListener('submit',e=>{ e.preventDefault();
+  const em=$('input',e.target); if(!em.value.includes('@')){toast('Перевірте email','err');return}
+  e.target.innerHTML='<span style="color:var(--acc);font-weight:700">✓ Ви в списку! Перевірте пошту.</span>'; toast('Підписку оформлено 📬'); });
+
+/* ---------- CHAT ---------- */
+const chPanel=$('#chatPanel'),chBody=$('#chBody');
+$('#chatBtn').onclick=()=>{ chPanel.classList.toggle('open'); $('.badge',$('#chatBtn'))?.remove(); };
+function chMsg(t,who){ const d=document.createElement('div'); d.className='msg '+who; d.textContent=t; chBody.appendChild(d); chBody.scrollTop=chBody.scrollHeight; }
+function botReply(q){
+  const typ=document.createElement('div'); typ.className='msg bot typing'; typ.innerHTML='<i></i><i></i><i></i>';
+  chBody.appendChild(typ); chBody.scrollTop=chBody.scrollHeight;
+  setTimeout(()=>{ typ.remove();
+    const m=q.toLowerCase(); let r='Дякую за повідомлення! Передав команді — менеджер відповість тут або на email протягом 15 хвилин. 🚀';
+    if(m.includes('послуг')) r='Ми робимо: веб-розробку, UI/UX дизайн, брендинг, SEO, мобільні застосунки, CRM, автоматизацію та маркетинг. Деталі — у розділі Послуги 😉';
+    else if(m.includes('цін')||m.includes('кошту')) r='Орієнтири: лендінг від $1 500, дизайн від $3 000, мобільний MVP від $8 000. Точну оцінку дамо після безкоштовної консультації — забронювати слот?';
+    else if(m.includes('контакт')||m.includes('зв\u02bcяз')) r='📞 +380 (44) 123 45 67 · ✉️ hello@nova.agency · Київ, Хрещатик 10. Або просто залиште номер тут — передзвонимо!';
+    else if(m.includes('привіт')||m.includes('hello')) r='Привіт! Чим можу допомогти? Можу розповісти про послуги, ціни або записати на консультацію 😊';
+    chMsg(r,'bot'); },1000+Math.random()*600);
+}
+function chSend(t){ if(!t.trim())return; chMsg(t,'user'); botReply(t); }
+$('#chSend').onclick=()=>{ chSend($('#chInput').value); $('#chInput').value=''; };
+$('#chInput').addEventListener('keydown',e=>{ if(e.key==='Enter'){chSend(e.target.value); e.target.value='';} });
+$$('.ch-quick button').forEach(b=>b.onclick=()=>chSend(b.dataset.q));
+
+/* ---------- TOAST ---------- */
+function toast(t,type=''){ const d=document.createElement('div'); d.className='toast '+type; d.textContent=t;
+  $('#toasts').appendChild(d); setTimeout(()=>{d.style.opacity=0;d.style.transition='.4s';setTimeout(()=>d.remove(),400)},3200); }
+
+/* ---------- BACKTOP ---------- */
+$('#backtop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+/* ---------- MASTER LOOP ---------- */
+function loop(){
+  onScroll(window.scrollY);
+  if(FINE&&!RM){ rx+=(mx-rx)*.16; ry+=(my-ry)*.16; ring.style.transform=`translate(${rx-19}px,${ry-19}px)`; }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- INIT ---------- */
+function init(){
+  renderHome(); renderServices(); renderProjects(); renderTeam(); renderTestimonialsSection(); renderBlog(); renderVacancies();
+  const tr=$('#mqTrack'); tr.innerHTML+=tr.innerHTML;
+  $('#year').textContent=new Date().getFullYear();
+  applyLang();
+  route(true);
+  observe(document); bindFx(document);
+  requestAnimationFrame(loop);
+  const ld=$('#loader');
+  if(RM){ ld.classList.add('done'); setTimeout(()=>ld.remove(),200); splitBanners($('#page-home')); return; }
+  let p=0; const words=['Аналізуємо…','Проєктуємо…','Розробляємо…','Запускаємо…'];
+  const tick=()=>{ p=Math.min(100,p+Math.random()*14+4);
+    $('#ldNum').textContent=String(Math.floor(p)).padStart(2,'0');
+    $('#ldBar').style.width=p+'%';
+    $('#ldWord').textContent=words[Math.min(3,Math.floor(p/26))];
+    if(p<100) setTimeout(tick,90+Math.random()*120);
+    else setTimeout(()=>{ ld.classList.add('done'); setTimeout(()=>ld.remove(),900);
+      splitBanners($('#page-home')); observe($('#page-home')); initSlider(); },250); };
+  setTimeout(tick,200);
+}
+document.readyState==='loading' ? addEventListener('DOMContentLoaded',init) : init();
+</script>
+</body>
+</html>
